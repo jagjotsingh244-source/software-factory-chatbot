@@ -1,0 +1,37 @@
+# Serve environment: contract, kit, runtime, the vault app and lab evaluation (AD-18).
+[project]
+name = "dark-factory-serve-env"
+version = "0.0.0"
+requires-python = "==3.12.*"
+dependencies = [
+    "dark-factory-contract",
+    "fastapi==0.136.3",
+    "modal==1.6.4",
+    "sqlite-vec==0.1.9",
+    "typer==0.29.3",
+]
+
+[project.optional-dependencies]
+# GPU and other heavy libraries. Never part of a default sync or CI.
+gpu = [
+    "sentence-transformers==6.3.0",
+    "transformers==5.22.2",
+    "vllm==0.34.0; sys_platform == 'linux'",
+]
+
+[dependency-groups]
+dev = ["pytest==9.2.0"]
+
+[tool.uv]
+package = false
+required-version = "==0.12.17"
+# The platforms the factory runs on: Mac and Windows builders, Linux CI, GPU and containers.
+environments = [
+    "sys_platform == 'darwin'",
+    "sys_platform == 'linux' and platform_machine == 'aarch64'",
+    "sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "sys_platform == 'win32'",
+]
+
+[tool.uv.sources]
+dark-factory-contract = { path = "../..", editable = true }

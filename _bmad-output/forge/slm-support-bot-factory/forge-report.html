@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forge Report: SLM Factory</title>
+<style>
+:root{
+  --bg:#f6f1e7; --paper:#fffdf8; --ink:#2a2420; --muted:#6f655c; --line:#e3d9c8;
+  --seal:#9c2a22; --seal-dark:#6e1a14; --lock:#2f5d50; --reject:#8a5a1c; --weak:#7a3b8c;
+  --chip:#f1e9da;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#17140f; --paper:#211d17; --ink:#efe7da; --muted:#a99d8e; --line:#3a332a;
+    --seal:#c2453a; --seal-dark:#8f2a21; --lock:#6fb3a0; --reject:#d39a52; --weak:#c18bd3; --chip:#2c261e;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#17140f; --paper:#211d17; --ink:#efe7da; --muted:#a99d8e; --line:#3a332a;
+  --seal:#c2453a; --seal-dark:#8f2a21; --lock:#6fb3a0; --reject:#d39a52; --weak:#c18bd3; --chip:#2c261e;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Georgia,"Iowan Old Style",serif}
+.wrap{max-width:920px;margin:0 auto;padding:40px 16px 64px}
+.paper{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:36px clamp(16px,4vw,44px);box-shadow:0 2px 0 var(--line)}
+header{display:flex;gap:28px;align-items:center;flex-wrap:wrap;border-bottom:2px solid var(--line);padding-bottom:24px;margin-bottom:28px}
+header .t{flex:1;min-width:240px}
+.kicker{font:600 12px/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+h1{font-size:clamp(26px,4vw,36px);line-height:1.15;margin:8px 0 10px}
+.lede{color:var(--muted);margin:0}
+h2{font:700 13px/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;margin:34px 0 14px;display:flex;align-items:center;gap:10px}
+h2::after{content:"";flex:1;height:1px;background:var(--line)}
+.lock h2{color:var(--lock)} .rej h2{color:var(--reject)} .weak h2{color:var(--weak)}
+ul{margin:0;padding:0;list-style:none}
+li{padding:10px 0 10px 28px;border-bottom:1px dashed var(--line);position:relative}
+li:last-child{border-bottom:0}
+li::before{position:absolute;left:0;top:10px;font:700 14px/1.55 ui-sans-serif,system-ui,sans-serif}
+.lock li::before{content:"■";color:var(--lock)}
+.rej li::before{content:"✕";color:var(--reject)}
+.weak li::before{content:"!";color:var(--weak)}
+b{font-weight:700}
+.why{color:var(--muted)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.fact{background:var(--chip);border-radius:4px;padding:12px 14px}
+.fact .k{font:600 11px/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.fact .v{margin-top:6px}
+.panel{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.p{border:1px solid var(--line);border-radius:4px;padding:12px 14px}
+.p .n{font-weight:700}
+.p .r{font:12px/1.3 ui-sans-serif,system-ui,sans-serif;color:var(--muted)}
+.p q{display:block;margin-top:6px;font-style:italic}
+.tag{font:600 10px/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:3px 6px;border-radius:3px;background:var(--chip);color:var(--muted);margin-left:6px;vertical-align:middle}
+footer{margin-top:30px;color:var(--muted);font:13px/1.5 ui-sans-serif,system-ui,sans-serif}
+code{font:13px ui-monospace,Menlo,monospace;background:var(--chip);padding:1px 5px;border-radius:3px}
+svg.seal{width:170px;height:170px;flex:none;transform:rotate(-8deg)}
+</style>
+</head>
+<body>
+<div class="wrap"><div class="paper">
+
+<header>
+  <svg class="seal" viewBox="0 0 200 200" role="img" aria-label="Wax seal stamped HARDENED">
+    <defs>
+      <path id="ring" d="M100,100 m-66,0 a66,66 0 1,1 132,0 a66,66 0 1,1 -132,0"/>
+    </defs>
+    <path fill="var(--seal-dark)" d="M100 8c9 0 12 9 20 11s15-5 22 1 3 14 9 20 15 3 18 12-5 13-4 21 9 12 6 21-12 8-17 15-1 16-9 21-14-1-21 3-9 13-18 14-12-9-20-11-15 5-22-1-3-14-9-20-15-3-18-12 5-13 4-21-9-12-6-21 12-8 17-15 1-16 9-21 14 1 21-3 9-13 18-14z"/>
+    <circle cx="100" cy="100" r="78" fill="var(--seal)"/>
+    <circle cx="100" cy="100" r="74" fill="none" stroke="var(--seal-dark)" stroke-width="2"/>
+    <circle cx="100" cy="100" r="50" fill="none" stroke="var(--seal-dark)" stroke-width="2"/>
+    <text font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700" letter-spacing="3" fill="#fbe9e4">
+      <textPath href="#ring" startOffset="0">BMAD FORGE ✦ IDEA TESTED UNDER FIRE ✦</textPath>
+    </text>
+    <path d="M86 84 l14 -14 l14 14 v6 h-28z" fill="#fbe9e4"/>
+    <rect x="88" y="92" width="24" height="20" rx="2" fill="#fbe9e4"/>
+    <text x="100" y="134" text-anchor="middle" font-family="Georgia,serif" font-size="17" font-weight="700" letter-spacing="1.5" fill="#fbe9e4">HARDENED</text>
+  </svg>
+  <div class="t">
+    <div class="kicker">Forge report · 28 Nov 2026 · Outcome: Hardened</div>
+    <h1>SLM support-bot factory</h1>
+    <p class="lede">A portfolio project. A factory that builds customer-support chatbots for businesses on one shared small model. Each bot ships as a shareable web link and as a local Docker bundle, and every bot, as well as the factory, is evaluated against a written gate.</p>
+  </div>
+</header>
+
+<div class="facts">
+  <div class="fact"><div class="k">Model</div><div class="v">Qwen3.5-4B, fine-tuned once</div></div>
+  <div class="fact"><div class="k">Per business</div><div class="v">Index + connectors + config, no training</div></div>
+  <div class="fact"><div class="k">Ships as</div><div class="v">Modal + Vercel link, Docker Compose bundle</div></div>
+  <div class="fact"><div class="k">Demos</div><div class="v">Second Brain Labs (SaaS) · Shopify dev store</div></div>
+  <div class="fact"><div class="k">Distributed as</div><div class="v">Open-source kit on GitHub, runs in any coding agent</div></div>
+</div>
+
+<section class="lock">
+<h2>Locked decisions</h2>
+<ul>
+  <li><b>One shared model, trained for behaviour, not facts.</b> The one fine-tune teaches the model to call tools before answering, say "I don't know" when retrieval is weak, hand off, resist injection and keep a short professional tone. Policies come from retrieval and live data from tools. <span class="why">It ships only if it beats the prompted base 4B.</span></li>
+  <li><b>Training data comes from the real pipeline.</b> An open Qwen3.5 teacher plays the bot across 30–50 made-up businesses that the factory builds, using real retrieval, tools and guards. Conversations are kept only if they pass the code checks. No coding agent writes training text, and no demo content goes in.</li>
+  <li><b>One artifact everywhere.</b> The same 4-bit GGUF on llama.cpp on Modal, Mac and Windows. "The demo you tried is what runs on your laptop."</li>
+  <li><b>An open-source kit that runs in any coding agent.</b> A CLI pipeline (<code>build</code>, <code>eval</code>, <code>gate</code>, <code>deploy</code>) that Claude Code, Codex, Antigravity and others can drive, with one instruction file per agent. Users bring their own Modal and Vercel accounts and download the published fine-tuned model; we run no servers. <span class="why">Cross-agent evidence: the same build in different agents, the same gate, their scores compared.</span></li>
+  <li><b>The user signs up once; the agent does the rest.</b> The user creates the Modal, Vercel and Hugging Face accounts (~5 min). The agent handles official CLI logins, the model download, secrets (never pasted in chat), build, eval and deploy. <span class="why">Claude Code is recommended and fully tested; other agents are best-effort.</span></li>
+  <li><b>A fixed pipeline that the agent operates.</b> Versioned stages, each with its own architecture, rules and tests. The agent changes only listed settings and logs every change. Open-source parts are allowed if they pass the stage tests.</li>
+  <li><b>Release gate, written before results.</b> On the frozen test set, 3 runs per case: ≥80% correct and grounded, ≥90% "I don't know" when the sources don't cover a question, <b>zero</b> cross-customer leaks, ≥95% of injection attempts handled. Latency is published but not gated.</li>
+  <li><b>The frontier model competes and doesn't judge.</b> It runs in the same loop for the quality and cost table. The judge comes from a different model family and is checked against 50–75 hand labels. Hard facts are checked in code.</li>
+  <li><b>Safety is chosen by capability.</b> Knowledge-only bots need no sign-in. Bots with customer data verify by order number + email, the identity is set in code, and every tool call is limited to it.</li>
+  <li><b>Demo 2 truth is computed.</b> Expected order facts come from the Shopify seed data, and factory-generated security tests are added.</li>
+  <li><b>No silent cold starts.</b> The GPU is kept warm during demo windows; otherwise users see an honest "waking up, ~N s" line.</li>
+</ul>
+</section>
+
+<section class="lock">
+<h2>Two pipelines</h2>
+<ul>
+  <li><b>Factory pipeline (you), completed in full before any demo.</b> 1) Build the client pipeline's stages with their tests. 2) Run 30–50 made-up businesses through it, starting with a simulated interview, to make the training data. 3) Fine-tune and gate against the prompted base, then publish the model. 4) Package the kit: <code>factory doctor</code>, fresh-clone CI, Docker bundle, agent instruction files.</li>
+  <li><b>Client pipeline (a business).</b> Interview → bot spec (scope, hand-off rules, tone, required data, 10+ real customer questions) → gather data checked against the spec → build with tier safety → tests from the spec, the owner's real questions and the frozen set → gate → link, bundle and report card.</li>
+  <li><b>Then the demos</b> go through the client pipeline: Second Brain Labs, then Shopify.</li>
+  <li><b>Pre-mortem rules.</b> Cut order: cross-agent comparison → Gemma bake-off → on-demand builds → Docker bundle; demo 1, the gate and the eval are never cut. Both headlines decided in advance. Gate file and frozen-set hashes committed before tuning.</li>
+</ul>
+</section>
+
+<section class="lock">
+<h2>Hardened by review</h2>
+<ul>
+  <li><b>The gate is fully specified.</b> A case passes only if all 3 runs pass; timeouts fail; the false-refusal rate is capped; leaks are N/A for knowledge-only bots; indirect injection is tested; the judge needs kappa ≥ 0.7; everything is gated on the shipped GGUF.</li>
+  <li><b>Rules are enforced in code.</b> Settings live in an allow-list file, <code>test</code> aborts on a diff outside it or a hash mismatch, fixes are made on the dev set only, and every frozen-set run is counted.</li>
+  <li><b>Three headlines decided in advance,</b> including "neither passes". The fine-tune ships only with a margin and no safety regression.</li>
+  <li><b>Verification is hardened.</b> A separate verification tool, a server-side customer ID, attempt limits and generic errors; secrets stay out of prompts and images; there's a hand-off tool with a required target.</li>
+  <li><b>Gaps in the pipeline closed.</b> Made-up businesses get generated sites and stores; there's a customer simulator; crawl failures have reason codes; on-demand builds are stamped "not release-gated"; a bot that fails the gate isn't deployed; deploys are two-phase.</li>
+</ul>
+</section>
+
+<section class="rej">
+<h2>Rejected, and why</h2>
+<ul>
+  <li><b>A held-out set of 5–8 extra businesses</b>: <span class="why">2 showcase demos plus on-demand URL builds are judged enough.</span></li>
+  <li><b>Fine-tuning per business (and the per-business upgrade)</b>: <span class="why">facts come from retrieval and tools; per-business training data is a burden that brings no gain.</span></li>
+  <li><b>Qwen3.5-2B</b>: <span class="why">too little capacity for reliable multi-step tool use.</span></li>
+  <li><b>vLLM on Modal with GGUF locally</b>: <span class="why">two models that behave differently, so two evals; parity wins at demo traffic.</span></li>
+  <li><b>An agent that improvises each build</b>: <span class="why">builds can't be reproduced or audited.</span></li>
+  <li><b>A teacher that imagines whole conversations</b>: <span class="why">tidy fake tool results don't match what the model sees when serving.</span></li>
+  <li><b>The same model as competitor and judge</b>: <span class="why">it favours its own style.</span></li>
+  <li><b>An embeddable widget and hosting migration in v1</b>: <span class="why">left to the business owner for later.</span></li>
+  <li><b>A hosted factory service in v1</b>: <span class="why">accounts, billing and holding other businesses' data; kept as the later self-serve goal.</span></li>
+  <li><b>Claude Code only</b>: <span class="why">the kit must run in any coding agent.</span></li>
+  <li><b>The fine-tune in the cut order</b>: <span class="why">every factory step is completed, so a fine-tuned model always exists to compare.</span></li>
+  <li><b>Protection on public links</b>: <span class="why">they're demo links; accepted risk.</span></li>
+  <li><b>Written permission from Second Brain Labs</b>: <span class="why">no permission model, just the "unofficial" label.</span></li>
+  <li><b>The agent creating accounts</b>: <span class="why">sign-up flows are built for humans and are actively protected against automation.</span></li>
+</ul>
+</section>
+
+<section class="weak">
+<h2>Weak points that survived</h2>
+<ul>
+  <li><b>The factory claim rests on 2 demos,</b> plus reviewers cloning the kit and running it in their own agent.</li>
+  <li><b>Sign-up stays manual.</b> Email checks, CAPTCHAs, terms and payment are for the user. Agents other than Claude Code are best-effort, and their instruction files have to be maintained.</li>
+  <li><b>It isn't free.</b> Modal GPU time (serving, 3× eval runs, the fine-tune) and teacher inference cost money, and each agent's usage limits cap how many builds can run.</li>
+  <li><b>Bias in the test cases.</b> You write demo 1's cases yourself; on-demand report cards use generated cases, so they're partly circular. Mitigation: customer-voice writing and a frozen test set.</li>
+  <li><b>Local hardware varies.</b> Docker on Mac can't use the Apple GPU (use Model Runner or CPU); Windows gets a GPU only with NVIDIA via WSL2.</li>
+  <li><b>To verify:</b> model and teacher licences, Enthusiast's fit and licence, provider terms, and the Second Brain Labs CEO's reaction.</li>
+  <li><b>Sources go stale.</b> The factory needs a re-index step.</li>
+  <li><b>A long time with nothing public.</b> The CEO sees demo 1 only after the whole factory pipeline is complete.</li>
+</ul>
+</section>
+
+<h2>The panel</h2>
+<div class="panel">
+  <div class="p"><div class="n">📊 Mary <span class="tag">BMad</span></div><div class="r">Business Analyst</div><q>Pick the demos to stress the system, not to flatter it.</q></div>
+  <div class="p"><div class="n">📋 John <span class="tag">BMad</span></div><div class="r">Product Manager</div><q>Is the factory the product, or the machine behind it?</q></div>
+  <div class="p"><div class="n">🏗️ Winston <span class="tag">BMad</span></div><div class="r">System Architect</div><q>Operating a machine, or improvising a craft?</q></div>
+  <div class="p"><div class="n">🎨 Sally <span class="tag">BMad</span></div><div class="r">UX Designer</div><q>A spinner on the first message is the whole first impression.</q></div>
+  <div class="p"><div class="n">💻 Amelia <span class="tag">BMad</span></div><div class="r">Senior Engineer</div><q>Two outputs is n=2. That isn't an eval.</q></div>
+  <div class="p"><div class="n">🔒 Vex <span class="tag">Custom</span></div><div class="r">Security Engineer</div><q>"I'm customer 42." Whose orders do you show?</q></div>
+  <div class="p"><div class="n">😤 Grumbal <span class="tag">Custom</span></div><div class="r">The Adversary</div><q>If all the fine-tune buys is politeness, why does it exist?</q></div>
+  <div class="p"><div class="n">👩‍💼 Lena Ortiz <span class="tag">Guest</span></div><div class="r">ML hiring manager (generated)</div><q>Show me what still fails.</q></div>
+  <div class="p"><div class="n">🧾 Priya Raman <span class="tag">Guest</span></div><div class="r">Furniture store owner (generated)</div><q>I want questions answered tonight, not a factory.</q></div>
+  <div class="p"><div class="n">🛒 Dev Malhotra <span class="tag">Guest</span></div><div class="r">Shopify brand owner (generated)</div><q>If it runs on Shopify, I can picture it on my store.</q></div>
+</div>
+
+<footer>Distilled brief: <code>forged-idea.md</code> · Full record: <code>.memlog.md</code> (66 entries) · Review: <code>review-report.md</code> · Next: <code>bmad-prd</code> or <code>bmad-spec</code></footer>
+
+</div></div>
+</body>
+</html>

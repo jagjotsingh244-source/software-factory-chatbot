@@ -1,0 +1,43 @@
+# Train environment: contract and lab training (AD-18).
+[project]
+name = "dark-factory-train-env"
+version = "0.0.0"
+requires-python = "==3.12.*"
+dependencies = [
+    "dark-factory-contract",
+]
+
+[project.optional-dependencies]
+# GPU and other heavy libraries. Never part of a default sync or CI.
+gpu = [
+    "causal-conv1d==1.7.0; sys_platform == 'linux'",
+    "flash-linear-attention==0.6.0",
+    "peft==0.22.0",
+    "torch",
+    "transformers==5.24.1",
+    "trl==1.19.0",
+]
+
+[dependency-groups]
+dev = ["pytest==9.2.0"]
+
+[tool.uv]
+package = false
+required-version = "==0.12.17"
+# The platforms the factory runs on: Mac and Windows builders, Linux CI, GPU and containers.
+environments = [
+    "sys_platform == 'darwin'",
+    "sys_platform == 'linux' and platform_machine == 'aarch64'",
+    "sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "sys_platform == 'win32'",
+]
+
+[tool.uv.sources]
+dark-factory-contract = { path = "../..", editable = true }
+
+# causal-conv1d ships only as an sdist whose setup needs torch. Declaring its
+# metadata here means locking never builds it.
+[[tool.uv.dependency-metadata]]
+name = "causal-conv1d"
+version = "1.7.0"
+requires-dist = ["torch", "packaging", "ninja"]

@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+        with:
+          version: "0.12.17"
+          python-version: "3.12"
+
+      - name: Lockfiles are current
+        run: |
+          uv lock --check --project envs/serve
+          uv lock --check --project envs/train
+
+      # Default sync only: the gpu extras are never installed here.
+      - name: Sync both environments
+        run: |
+          uv sync --locked --project envs/serve
+          uv sync --locked --project envs/train
+
+      - name: Tests (serve environment)
+        run: uv run --locked --project envs/serve pytest
+
+      - name: Tests (train environment)
+        if: ${{ !cancelled() }}
+        run: uv run --locked --project envs/train pytest
+
+      - name: Dependency lint
+        if: ${{ !cancelled() }}
+        run: uv run --locked --project envs/serve python tools/lint_deps.py
+
+      - name: Schema validation
+        if: ${{ !cancelled() }}
+        run: uv run --locked --project envs/serve python tools/validate_schemas.py
+
+      - name: License records
+        if: ${{ !cancelled() }}
+        run: uv run --locked --project envs/serve python tools/check_licenses.py

@@ -1,0 +1,5 @@
+# Every tunable number contract/ uses lives here, never inline in code.
+# Each entry: value, provisional, and either a reason (provisional) or an evidence record.
+#   example_name: {value: 0.5, provisional: true, reason: not yet measured}
+schema_version: 1
+constants: {}

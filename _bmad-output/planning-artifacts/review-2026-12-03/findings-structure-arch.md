@@ -1,0 +1,16 @@
+# structure lens — architecture spines (15 rows; ~440 words net, ~2.5%)
+- MERGE per-target gating detail: AD-7 / AD-8 / TG-7 state it 3x (AD-7 "GPU backend" vs TG-7 "CUDA" already differ) -> keep in TG-7, one-line pointer in AD-7/AD-8.
+- MERGE Ship Design Paradigm front-desk paragraph into SH-3.
+- FIX Ship flowchart: node L declared twice with different labels; add exit for "live failed and no local passed". Build paradigm node label "snapshot/&lt;snapshot_id&gt;/" may render the entity literally.
+- MOVE BD-5 stray "Duplicate pages" bullet above the table.
+- MOVE TG-9 "Release bar" (lab criterion) to OP-10; TG-9 keeps the mismatch flag.
+- CONDENSE Optimize paradigm table: drop Size column, cite TG-3.
+- CONDENSE BD-12 / OP-8 / TG-10 restating AD-4 stop-and-ask; keep stage-specific parts.
+- CUT repeated "medium and low reviewer findings" Deferred row from 5 stage spines.
+- CUT stale Deferred rows now covered (build: crawl/parsing -> FD-7, gate injection -> TG-7; front door: FR-63 -> SH-9); BD-6 sentence -> "(see TG-7)".
+- CUT "(parent amended)" history tags in Inherited tables; condense rows that repeat the child rule.
+- ADD (scaffolding): parent spine should point down to the five stage spines (Capability map column + companions front matter).
+- QUESTION: grouping aid for AD-1..AD-26 (no renumbering).
+- CONDENSE AD-2 `tests/` cell -> "testgen (see TG-3)".
+- QUESTION: front-matter `binds:` lists duplicate bindings — trim if not parsed.
+- PRESERVE: diagrams, Inherited tables, AD-1 CLI mapping, SH-2 30-day detail.

@@ -1,0 +1,47 @@
+records:
+- compatibility: compatible
+  decision: adopted
+  kind: model
+  license: Apache-2.0
+  name: Qwen/Qwen3.5-4B
+  note: Base model. The version is the repository revision checked on 2026-12-03.
+  terms: https://huggingface.co/Qwen/Qwen3.5-4B/blob/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a/LICENSE
+  version: 851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a
+- compatibility: compatible
+  decision: adopted
+  kind: tool
+  license: MIT
+  name: llama.cpp
+  note: Serving engine and its convert script.
+  terms: https://github.com/ggml-org/llama.cpp/blob/b12859/LICENSE
+  version: b12859
+- compatibility: compatible
+  decision: adopted
+  kind: tool
+  license: MIT OR Apache-2.0
+  name: uv
+  note: Environment manager; its built-in uv_build backend packages contract/.
+  terms: https://github.com/astral-sh/uv/blob/0.12.17/LICENSE-APACHE
+  version: 0.12.17
+- compatibility: compatible
+  decision: adopted
+  kind: tool
+  license: PSF-2.0
+  name: CPython
+  terms: https://docs.python.org/3.12/license.html
+  version: '3.12'
+- compatibility: compatible
+  decision: adopted
+  kind: ci-action
+  license: MIT
+  name: actions/checkout
+  terms: https://github.com/actions/checkout/blob/v7.0.1/LICENSE
+  version: v7.0.1
+- compatibility: compatible
+  decision: adopted
+  kind: ci-action
+  license: MIT
+  name: astral-sh/setup-uv
+  terms: https://github.com/astral-sh/setup-uv/blob/v10.4.1/LICENSE
+  version: v10.4.1
+schema_version: 1

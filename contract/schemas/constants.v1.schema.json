@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Tunable constants of contract/",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "constants"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "constants": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z][a-z0-9_]*$" },
+      "additionalProperties": { "$ref": "#/$defs/constant" }
+    }
+  },
+  "$defs": {
+    "constant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "provisional"],
+      "properties": {
+        "value": {
+          "anyOf": [
+            { "type": "number" },
+            { "type": "array", "items": { "type": "number" }, "minItems": 1 }
+          ]
+        },
+        "provisional": { "type": "boolean" },
+        "reason": { "type": "string", "minLength": 1 },
+        "evidence": { "type": "string", "minLength": 1 }
+      },
+      "allOf": [
+        {
+          "if": { "required": ["provisional"], "properties": { "provisional": { "const": true } } },
+          "then": { "required": ["reason"] }
+        },
+        {
+          "if": { "required": ["provisional"], "properties": { "provisional": { "const": false } } },
+          "then": { "required": ["evidence"] }
+        }
+      ]
+    }
+  }
+}

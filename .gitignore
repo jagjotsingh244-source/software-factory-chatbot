@@ -1,0 +1,28 @@
+# Local tooling, never committed
+.claude/
+_bmad/
+.bmad-loop/
+
+# Secrets
+.env*
+*.pem
+*.key
+
+# Model weights
+*.gguf
+*.safetensors
+
+# Machine and build files
+.DS_Store
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+# No `build/` rule: it would hide the build stage's source folder.
+dist/
+node_modules/
+
+# Design reference captures: kept on the maintainer's machine, not published
+_bmad-output/planning-artifacts/ux-designs/*/imports/

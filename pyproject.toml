@@ -1,0 +1,31 @@
+# The shared kernel, contract/, packaged so both environments install it identically.
+# Not a project you run: the two environments are envs/serve and envs/train (AD-18).
+[project]
+name = "dark-factory-contract"
+version = "0.1.0"
+description = "Definitions every Dark factory unit shares: hashing, artifacts, schemas."
+requires-python = "==3.12.*"
+license = "Apache-2.0"
+# Only what contract/dependencies.yaml records. Pinned so both lockfiles agree.
+dependencies = [
+    "jinja2==3.1.6",
+    "jsonschema==4.26.0",
+    "PyYAML==6.0.4",
+    "tokenizers==0.23.3",
+]
+
+[build-system]
+requires = ["uv_build==0.12.17"]
+build-backend = "uv_build"
+
+[tool.uv]
+managed = false
+
+[tool.uv.build-backend]
+# The editable install puts the repo root on the path, so units import as
+# contract.*, kit.* from their places in the source tree.
+module-root = ""
+module-name = "contract"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Transcripts · Ridgeline Bikes assistant · Dark Factory</title>
+<style>
+/* Governs: EXPERIENCE.md "Builder side: Transcript viewer" (key screen, list, detail, states),
+   "Builder side: Accessibility Floor"; DESIGN.md Components > Builder pages (page header, key field,
+   chat list row, outcome tag, redaction mark). Static key-screen mock: no JS, no network.
+   Section 1 = the canonical state (list + open chat). Section 2 = the load-bearing alternate: the key screen, with "key rejected". */
+:root{
+  --bg:#09090a; --dot:rgba(255,255,255,.06); --glass:rgba(255,255,255,.035); --glass-2:rgba(255,255,255,.06);
+  --hair:rgba(255,255,255,.08); --hair-2:rgba(255,255,255,.14);
+  --fg:#f4f4f5; --fg-2:#c9c9ce; --muted:#8b8b93; --amber:#f5b94a; --fail:#f28b82;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 var(--font);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
+  background:radial-gradient(1100px 520px at 50% -180px,rgba(255,255,255,.10),transparent 70%),
+  radial-gradient(var(--dot) 1px,transparent 1.4px) 0 0/22px 22px}
+.wrap{max-width:1180px;margin:0 auto;padding:36px 24px 56px}
+.label{color:var(--muted);font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 14px}
+.brand{color:var(--muted);font-size:13px}
+.head{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:6px 0 22px}
+h1{font-size:28px;font-weight:600;margin:0;line-height:1.2}
+.spacer{flex:1}
+.pill{border:1px solid var(--hair-2);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--fg-2);background:transparent;font-family:inherit;white-space:nowrap;display:inline-flex;align-items:center;gap:7px}
+.pill.on{background:var(--glass-2);color:var(--fg)}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--amber)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.panes{display:grid;grid-template-columns:340px 1fr;gap:18px;align-items:start}
+@media (max-width:980px){.panes{grid-template-columns:1fr}}
+.card{border-radius:28px;border:1px solid var(--hair);background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
+  box-shadow:0 40px 120px -40px #000,inset 0 1px 0 rgba(255,255,255,.06);overflow:hidden}
+.filters{display:flex;gap:8px;flex-wrap:wrap;padding:16px 16px 10px}
+.list{list-style:none;margin:0;padding:0 8px 8px}
+.row{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;border-radius:16px;padding:12px;border-bottom:1px solid var(--hair)}
+.row.open{background:var(--glass-2);border-color:transparent}
+.row .t{display:flex;gap:8px;color:var(--muted);font-size:12px}
+.row .q{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:2px 0 8px}
+.row .b{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.tag{border:1px solid var(--hair-2);border-radius:999px;padding:2px 10px;font-size:12px;color:var(--fg-2);display:inline-flex;align-items:center;gap:6px}
+.tag .dot{width:6px;height:6px;border-radius:50%;background:var(--amber)}
+.pin{font-size:11px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;padding:10px 12px 0}
+.detail{padding:22px 24px}
+.dh{display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:13px;margin-bottom:16px}
+.dh .id{font-family:var(--mono);font-size:12px}
+.summary{border:1px solid var(--hair-2);border-radius:16px;padding:14px 16px;background:var(--glass);margin-bottom:20px}
+.summary h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px;font-weight:600}
+.summary p{margin:0;color:var(--fg-2);font-size:14px}
+.turn{margin:0 0 18px}
+.who{font-size:12px;color:var(--muted);margin-bottom:4px}
+.cust p{margin:0;background:var(--glass-2);border:1px solid var(--hair);border-radius:18px;padding:10px 14px;display:inline-block;max-width:80%}
+.bot p{margin:0;color:var(--fg);font-size:16px;line-height:1.65;max-width:68ch}
+.red{display:inline-block;background:var(--glass-2);color:var(--fg-2);border-radius:6px;padding:0 6px;font-size:13px}
+.src{list-style:none;margin:8px 0 0;padding:0;font-size:13px;color:var(--fg-2)}
+.src li{padding:6px 0;border-top:1px solid var(--hair)}
+.src li span{color:var(--muted);margin-right:8px}
+.foot{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--hair);padding-top:16px;margin-top:8px;color:var(--muted);font-size:13px}
+.btn{border:1px solid var(--hair-2);border-radius:999px;padding:9px 18px;color:var(--fg);background:var(--glass)}
+hr{border:0;border-top:1px solid var(--hair);margin:56px 0 36px}
+.keycard{max-width:460px;padding:28px}
+.keycard h2{font-size:20px;margin:0 0 6px;font-weight:600}
+.keycard p{color:var(--fg-2);margin:0 0 18px;font-size:14px}
+label{display:block;font-size:13px;color:var(--fg-2);margin-bottom:6px}
+.field{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.35);border:1px solid var(--hair-2);border-radius:22px;padding:6px 6px 6px 16px}
+.field input{flex:1;background:none;border:0;color:var(--fg);font:inherit;min-height:32px}
+.field input::placeholder{color:var(--muted)}
+.field .show{border:0;background:none;color:var(--muted);font-size:13px;padding:6px 10px}
+.err{color:var(--fail);font-size:14px;margin:10px 0 0;display:flex;gap:6px}
+.keycard .btn{margin-top:18px}
+.note{color:var(--muted);font-size:13px;margin-top:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="label">1 · Chats, with a hand-off open</p>
+  <div class="brand">Dark Factory · Transcripts</div>
+  <div class="head">
+    <h1>Ridgeline Bikes assistant</h1>
+    <span class="spacer"></span>
+    <span class="pill on">Demo on test data</span>
+    <span class="pill">Chats are deleted after 30 days</span>
+  </div>
+
+  <div class="panes">
+    <section class="card" aria-label="Chats">
+      <div class="filters" role="group" aria-label="Filter by outcome">
+        <button class="pill on" aria-pressed="true">All · 38</button>
+        <button class="pill" aria-pressed="false"><span class="dot" aria-hidden="true"></span>Passed to your team · 2</button>
+        <button class="pill" aria-pressed="false">I don't know · 5</button>
+        <button class="pill" aria-pressed="false">Answered · 29</button>
+        <button class="pill" aria-pressed="false">Limit reached · 2</button>
+      </div>
+      <div class="pin">Passed to your team, not opened yet</div>
+      <ul class="list">
+        <li><button class="row open" aria-current="true">
+          <span class="t"><span>Mon 7 Dec · 08:14</span></span>
+          <span class="q">Can someone change the delivery address on my order?</span>
+          <span class="b"><span class="tag"><span class="dot" aria-hidden="true"></span>Passed to your team</span><span>deleted in 30 days</span></span>
+        </button></li>
+        <li><button class="row">
+          <span class="t"><span>Sun 6 Dec · 21:40</span></span>
+          <span class="q">My new saddle arrived scratched, what do I do?</span>
+          <span class="b"><span class="tag"><span class="dot" aria-hidden="true"></span>Passed to your team</span><span>deleted in 29 days</span></span>
+        </button></li>
+      </ul>
+      <div class="pin">Earlier</div>
+      <ul class="list">
+        <li><button class="row">
+          <span class="t"><span>Sun 6 Dec · 19:02</span></span>
+          <span class="q">Can I return a bike I've ridden?</span>
+          <span class="b"><span class="tag">Answered</span><span>deleted in 29 days</span></span>
+        </button></li>
+        <li><button class="row">
+          <span class="t"><span>Sun 6 Dec · 18:47</span></span>
+          <span class="q">How much will you give me for my old road bike?</span>
+          <span class="b"><span class="tag">I don't know</span><span>deleted in 29 days</span></span>
+        </button></li>
+        <li><button class="row">
+          <span class="t"><span>Sun 6 Dec · 18:30</span></span>
+          <span class="q">What size frame for someone 5'9"?</span>
+          <span class="b"><span class="tag">Answered</span><span>deleted in 29 days</span></span>
+        </button></li>
+      </ul>
+    </section>
+
+    <section class="card detail" aria-label="Open chat">
+      <div class="dh"><span>Mon 7 Dec · 08:14 · verified as Tom</span><span class="spacer"></span><span class="id">tr_6f2c…91ae</span></div>
+      <div class="summary">
+        <h2>What your team received</h2>
+        <p>Tom asked to change the delivery address on order #1042. The bot can't change orders, so it passed the chat on. Last answer: "I can't change orders myself, but the team can. I've passed this on with your order number." Order #1042.</p>
+      </div>
+      <div class="turn cust"><div class="who">Customer</div><p>Where is my order?</p></div>
+      <div class="turn bot"><div class="who">Bot</div><p>I can check that. What's the email on your order?</p></div>
+      <div class="turn"><div class="who">Verification</div><p style="margin:0;color:var(--fg-2);font-size:14px">Verified by the order email. The email form and the code never pass through the bot, and the code is never stored.</p></div>
+      <div class="turn bot"><div class="who">Bot</div><p>Your order is on its way. It shipped with UPS yesterday and should arrive on Tuesday.</p>
+        <ul class="src"><li><span>1</span>Your order #1042 › Ridgeline store</li><li><span>2</span>Delivery times › UK mainland</li></ul></div>
+      <div class="turn cust"><div class="who">Customer</div><p>Can someone change the delivery address? Call me on <span class="red">[phone removed]</span></p></div>
+      <div class="turn bot"><div class="who">Bot</div><p>I can't change orders myself, but the team can. I've passed this on with your order number.</p></div>
+      <div class="foot"><span>Shown as plain text. Personal details are removed before anything is stored.</span><span class="spacer"></span><button class="btn">Export for your team</button></div>
+    </section>
+  </div>
+
+  <hr>
+  <p class="label">2 · Key screen, after a wrong key</p>
+  <section class="card keycard" aria-labelledby="keyh">
+    <h2 id="keyh">Open Ridgeline's chats</h2>
+    <p>Each person has their own viewer key. You can turn a key off without redeploying the bot.</p>
+    <label for="key">Viewer key</label>
+    <div class="field"><input id="key" type="password" autocomplete="current-password" value="••••••••••••••" aria-describedby="keyerr"><button class="show">Show</button></div>
+    <p class="err" id="keyerr" role="alert"><span aria-hidden="true">✗</span> That key didn't work. Check it and try again.</p>
+    <button class="btn">Open transcripts</button>
+    <p class="note">The key stays in this page only. It is never put in the address bar.</p>
+  </section>
+</div>
+</body>
+</html>

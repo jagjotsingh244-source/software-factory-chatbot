@@ -1,0 +1,16 @@
+# structure lens — PRD (23 rows; ~1,400–1,600 words, ~10–11% reduction)
+- CONDENSE: FR-42 table is single source; cut per-FR "report card records X" bullets unless they add a testable condition (~350 words).
+- MERGE: Modal/free credit/$30 disclosure stated 5+ times -> FR-4 + FR-68; trim §4.1 description and glossary (~150).
+- MOVE/renumber: FR-14, FR-13, FR-67..FR-72, FR-70 out of numeric order; renumber or add an FR index table.
+- MOVE: FR-13 pause/resume buried at end of §4.10; surface early.
+- MOVE: §4.9 Factory Proof + §4.11 (maintainer obligations) into a separate top-level group.
+- MERGE: §5.1 (history) -> memlog/change note (QUESTION); §10 risk lines repeating §8/§6.1 -> pointers.
+- CONDENSE: §0 meta-description; §1 Vision repeats the head-to-head claim 3x; §3 Glossary (3 near-identical "demo" entries).
+- QUESTION: pipeline order stated 3x and §4.5 Optimization precedes §4.6 Test & Release Gate while stage 5 (test generation) precedes stage 6 (optimize).
+- PRESERVE FR-31/FR-32 tables; MERGE/cut derivable "pass count" column.
+- CONDENSE §7 secondary metrics restating FR text; SM-3 gap explained twice.
+- CUT §8 pointer-only bullets (Platforms, Language, Plain language).
+- CONDENSE/MOVE FR-30 (11 bullets) — split into integrity vs relabel/sealed-set; FR-55 cost formula -> addendum; FR-49 (14 bullets) group + move edge cases to addendum.
+- MERGE §9 item 7 with §11; §6.1 restates §1/§4; §2.2 Non-Users overlaps §5 Non-Goals.
+- QUESTION: §5 "No support for local Docker bundles that builders run themselves" reads as contradicting FR-37 local bundle.
+- PRESERVE: FR-52; the "Consequences (testable)" scaffold.

@@ -1,0 +1,24 @@
+# The only third-party libraries contract/ may import (AD-9). It never gets torch,
+# vLLM, TRL or a provider SDK. Versions are pinned in the repo-root pyproject.toml.
+schema_version: 1
+allowed:
+  - distribution: jsonschema
+    imports: [jsonschema]
+    purpose: schema validation
+  - distribution: tokenizers
+    imports: [tokenizers]
+    purpose: tokenizer
+  - distribution: jinja2
+    imports: [jinja2]
+    purpose: chat-template rendering
+  - distribution: PyYAML
+    imports: [yaml]
+    purpose: reading constants.yaml and YAML artifacts
+  - distribution: presidio-analyzer
+    imports: [presidio_analyzer]
+    purpose: redactor, names and street addresses
+    added_by_story: "1.2"
+  - distribution: spacy
+    imports: [spacy]
+    purpose: redactor, pinned English model
+    added_by_story: "1.2"

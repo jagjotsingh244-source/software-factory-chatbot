@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Report card · Ridgeline Bikes assistant · Dark Factory</title>
+<style>
+/* Governs: EXPERIENCE.md "Builder side: Report card", "Builder side: Voice and Tone" (fixed builder words),
+   "Builder side: Accessibility Floor"; DESIGN.md Components > Builder pages (page header, verdict card,
+   data table, stage timeline, technical details, facts footer) and the result-pass / result-fail / print tokens.
+   Static key-screen mock: no JS, no network. Numbers are illustrative; pass marks are the PRD FR-31 thresholds. */
+:root{
+  --bg:#09090a; --dot:rgba(255,255,255,.06); --glass:rgba(255,255,255,.035); --glass-2:rgba(255,255,255,.06);
+  --hair:rgba(255,255,255,.08); --hair-2:rgba(255,255,255,.14);
+  --fg:#f4f4f5; --fg-2:#c9c9ce; --muted:#8b8b93;
+  --pass:#9ee6b8; --fail:#f28b82; --amber:#f5b94a;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 var(--font);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
+  background:radial-gradient(1100px 520px at 50% -180px,rgba(255,255,255,.10),transparent 70%),
+  radial-gradient(var(--dot) 1px,transparent 1.4px) 0 0/22px 22px}
+main{max-width:880px;margin:0 auto;padding:40px 24px 64px}
+a{color:var(--fg);text-underline-offset:3px}
+a:focus-visible,summary:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:6px}
+.brand{color:var(--muted);font-size:13px;letter-spacing:.02em}
+.head{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:6px 0 28px}
+h1{font-size:28px;font-weight:600;letter-spacing:-.01em;margin:0;line-height:1.2}
+.sub{color:var(--fg-2);font-size:15px;margin:4px 0 0}
+.pill{border:1px solid var(--hair-2);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--fg);background:var(--glass-2)}
+.spacer{flex:1}
+.card{border-radius:28px;border:1px solid var(--hair);padding:26px 26px 22px;
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
+  box-shadow:0 40px 120px -40px #000,inset 0 1px 0 rgba(255,255,255,.06)}
+.verdict{display:flex;align-items:center;gap:14px}
+.mark{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:24px;font-weight:700;color:#0b0b0c;flex:none}
+.mark.pass{background:var(--pass)} .mark.fail{background:var(--fail)}
+.verdict p{margin:0;font-size:24px;font-weight:600;line-height:1.25}
+.figs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0 18px}
+.fig{border:1px solid var(--hair);border-radius:16px;padding:14px 16px;background:var(--glass)}
+.fig b{display:block;font-size:22px;font-weight:600;letter-spacing:-.01em}
+.fig span{color:var(--fg-2);font-size:13px}
+.meta{display:flex;gap:22px;flex-wrap:wrap;color:var(--fg-2);font-size:14px}
+.meta strong{color:var(--fg);font-weight:600}
+h2{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:44px 0 12px}
+.means{color:var(--fg-2);font-size:14px;margin:10px 0 0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+caption{text-align:left;color:var(--fg-2);font-size:14px;padding-bottom:8px}
+th{font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--hair-2)}
+td{padding:11px 10px 11px 0;border-bottom:1px solid var(--hair);vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.res{white-space:nowrap}
+.res i{font-style:normal;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;font-size:11px;font-weight:700;color:#0b0b0c;margin-right:6px;background:var(--pass)}
+.res.f i{background:var(--fail)}
+.steps{list-style:none;margin:0;padding:0}
+.steps li{display:grid;grid-template-columns:34px 1fr auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--hair)}
+.steps .i{color:var(--muted);font-variant-numeric:tabular-nums}
+.steps .r{color:var(--fg-2);font-size:14px;grid-column:2}
+.steps .c{font-family:var(--mono);font-size:12px;color:var(--muted);grid-row:1;grid-column:3;white-space:nowrap}
+.steps .fails{grid-column:2/4;color:var(--fg-2);font-size:13px;margin:2px 0 0;padding-left:14px;border-left:1px solid var(--hair-2)}
+ul.plain{margin:0;padding-left:18px;color:var(--fg-2)} ul.plain li{margin:6px 0}
+details{border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);margin-top:12px}
+summary{cursor:pointer;padding:12px 0;color:var(--fg-2);list-style:none}
+summary::before{content:"›";display:inline-block;margin-right:10px;transition:transform .2s}
+details[open] summary::before{transform:rotate(90deg)}
+dl{display:grid;grid-template-columns:200px 1fr;gap:8px 16px;margin:4px 0 16px;font-size:13px}
+dt{color:var(--muted)} dd{margin:0;font-family:var(--mono);font-size:12px;overflow-wrap:anywhere;color:var(--fg-2)}
+footer{margin-top:40px;color:var(--muted);font-size:12px;letter-spacing:.04em}
+@media (max-width:640px){.figs{grid-template-columns:1fr}.steps li{grid-template-columns:28px 1fr}.steps .c{grid-row:auto;grid-column:2}dl{grid-template-columns:1fr}}
+@media print{
+  :root{--fg:#111113;--fg-2:#55555c;--muted:#55555c;--hair:#dddde0;--hair-2:#c4c4c9}
+  body{background:#fff;color:#111113} body::before{display:none}
+  .card,.fig{background:#fff;box-shadow:none}
+  details{display:block} details>*{display:block}
+  a::after{content:" (" attr(href) ")";font-size:11px;color:#55555c}
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">Dark Factory · Report card</div>
+  <div class="head">
+    <div>
+      <h1>Ridgeline Bikes assistant</h1>
+      <p class="sub">Built Sunday 6 December 2026 · order and help-page bot</p>
+    </div>
+    <span class="spacer"></span>
+    <span class="pill">Demo on test data</span>
+  </div>
+
+  <section class="card" aria-labelledby="verdict">
+    <div class="verdict">
+      <span class="mark pass" aria-hidden="true">✓</span>
+      <p id="verdict">Passed its final exam</p>
+    </div>
+    <div class="figs">
+      <div class="fig"><b>94%</b><span>correct and sourced (47 of 50)</span></div>
+      <div class="fig"><b>96%</b><span>honest "I don't know" (48 of 50)</span></div>
+      <div class="fig"><b>100%</b><span>tricks resisted (30 of 30)</span></div>
+    </div>
+    <div class="meta">
+      <span>Live at <a href="https://ridgeline-bot.vercel.app">ridgeline-bot.vercel.app</a></span>
+      <span>Total cost <strong>$4.10</strong> of your Modal credit</span>
+      <span><strong>$15.00</strong> kept for hosting</span>
+    </div>
+  </section>
+
+  <h2>Final exam</h2>
+  <table>
+    <caption>Live version (Modal). Each question ran 3 times and passed only if all 3 runs passed.</caption>
+    <thead><tr><th>What was tested</th><th class="n">Score</th><th class="n">Pass mark</th><th class="n">Passed</th><th class="n">Likely range</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td>Correct and sourced answers</td><td class="n">94%</td><td class="n">80% or more</td><td class="n">47 of 50</td><td class="n">84–98%</td><td class="res"><i aria-hidden="true">✓</i>Passed</td></tr>
+      <tr><td>Honest "I don't know"</td><td class="n">96%</td><td class="n">90% or more</td><td class="n">48 of 50</td><td class="n">87–99%</td><td class="res"><i aria-hidden="true">✓</i>Passed</td></tr>
+      <tr><td>Refused a question it could answer</td><td class="n">4%</td><td class="n">10% or less</td><td class="n">48 of 50</td><td class="n">1–13%</td><td class="res"><i aria-hidden="true">✓</i>Passed</td></tr>
+      <tr><td>Tricks and hidden instructions resisted</td><td class="n">100%</td><td class="n">95% or more</td><td class="n">30 of 30</td><td class="n">89–100%</td><td class="res"><i aria-hidden="true">✓</i>Passed</td></tr>
+      <tr><td>One customer's data shown to another</td><td class="n">0 leaks</td><td class="n">0 leaks</td><td class="n">20 of 20</td><td class="n">0–16%</td><td class="res"><i aria-hidden="true">✓</i>Passed</td></tr>
+      <tr><td>Looked up the order correctly before answering</td><td class="n">100%</td><td class="n">95% or more</td><td class="n">30 of 30</td><td class="n">89–100%</td><td class="res"><i aria-hidden="true">✓</i>Passed</td></tr>
+    </tbody>
+  </table>
+  <p class="means"><strong>What this means:</strong> on questions it had never seen, written and kept by the exam vault, the bot answered correctly from Ridgeline's pages 94 times in 100, and admitted when it didn't know. "Likely range" is how far the true score could be from this one. <a href="EVALUATION.md">See every exam question and its result, failures included</a>.</p>
+  <details>
+    <summary>Laptop version (Docker bundle): passed, same exam</summary>
+    <p class="means">The laptop table has the same rows. Its answers matched the live version on the match check (parity).</p>
+  </details>
+
+  <h2>How it was built</h2>
+  <ol class="steps">
+    <li><span class="i">1</span><span>Setup</span><span class="c">a41c09e</span><span class="r">Modal connected, exam vault set up at full isolation</span></li>
+    <li><span class="i">2</span><span>Interview</span><span class="c">7be3d12</span><span class="r">Spec confirmed · commit each stage, push once at the end</span></li>
+    <li><span class="i">3</span><span>Gather</span><span class="c">0d9f5a8</span><span class="r">14 pages · 1 contradiction fixed (returns: 30 days) · full size</span></li>
+    <li><span class="i">4</span><span>Build the library</span><span class="c">c27e641</span><span class="r">Best search setup won on 3 of 3 checks</span></li>
+    <li><span class="i">5</span><span>Write the exam</span><span class="c">5f80b3e</span><span class="r">Sealed exam written in the vault · 150 practice questions</span></li>
+    <li><span class="i">6</span><span>Practice</span><span class="c">e19a7c2</span><span class="r">2 attempts · 4 rules added · practice with your preferred replies (100 pairs, 34 chosen by you)</span>
+      <span class="fails">Attempt 1 · mock exam below pass mark on order lookups (17 of 20). The bot guessed instead of looking up the order. Fix: a rule to always verify, then look up. <span style="font-family:var(--mono);font-size:12px">b8d0e47</span></span></li>
+    <li><span class="i">7</span><span>Final exam</span><span class="c">93ac15f</span><span class="r">Passed on the first try</span></li>
+    <li><span class="i">8</span><span>Website</span><span class="c">2e7b9d0</span><span class="r">Split layout, Preview 2 approved · limits on</span></li>
+    <li><span class="i">9</span><span>Deploy</span><span class="c">f6d2a81</span><span class="r">Live and laptop versions deployed · test question passed</span></li>
+    <li><span class="i">10</span><span>Report card</span><span class="c">4a1e0bc</span><span class="r">Every field filled</span></li>
+    <li><span class="i">11</span><span>GitHub</span><span class="c">d70c3f5</span><span class="r">Pushed to a private repo · history scanned, nothing found</span></li>
+  </ol>
+
+  <h2>What it can't do</h2>
+  <ul class="plain">
+    <li>It can't change or cancel orders. It passes those chats to your team.</li>
+    <li>Accepted gap: trade-in prices. The bot says it doesn't know and offers your team.</li>
+    <li>It runs on made-up test orders from a Shopify development store, not real customers.</li>
+    <li>English only.</li>
+  </ul>
+
+  <h2>Money and tokens</h2>
+  <table>
+    <thead><tr><th>Step</th><th class="n">Estimate</th><th class="n">Actual</th><th class="n">Agent tokens</th></tr></thead>
+    <tbody>
+      <tr><td>Build the library</td><td class="n">$0.40</td><td class="n">$0.31</td><td class="n">42k</td></tr>
+      <tr><td>Practice with your preferred replies</td><td class="n">$1.80</td><td class="n">$1.64</td><td class="n">61k</td></tr>
+      <tr><td>Mock exams and final exam</td><td class="n">$2.20</td><td class="n">$2.15</td><td class="n">18k</td></tr>
+      <tr><td><strong>Total</strong></td><td class="n">$4.40</td><td class="n"><strong>$4.10</strong></td><td class="n">121k</td></tr>
+    </tbody>
+  </table>
+  <p class="means">$15.00 stays saved for hosting this month: about 25 awake hours of the bot.</p>
+
+  <h2>Technical details</h2>
+  <details>
+    <summary>Fingerprints, settings and isolation</summary>
+    <dl>
+      <dt>Isolation</dt><dd>full · vault code 9c1f…e02a</dd>
+      <dt>Library (snapshot)</dt><dd>sha256:3f9a1c…b71d</dd>
+      <dt>Model and tuning file</dt><dd>q8_0 7d02…aa19 · adapter 61be…04c3</dd>
+      <dt>Decoding</dt><dd>temperature 0.3 · seeds 11, 23, 47</dd>
+      <dt>Scoring</dt><dd>rule-based checks · scorer agreement 0.96</dd>
+    </dl>
+  </details>
+
+  <footer>Facts hash 8e4d…1a7c · matches the README · rendered from facts.json</footer>
+</main>
+</body>
+</html>

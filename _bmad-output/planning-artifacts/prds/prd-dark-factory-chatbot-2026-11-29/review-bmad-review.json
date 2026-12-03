@@ -1,0 +1,513 @@
+[
+ {
+  "lens": "adversarial",
+  "location": "FR-30 / FR-11 / FR-33 (frozen-set authorship)",
+  "trigger_condition": "The same coding agent that tunes the bot also generates the bot-spec questions, the suggested customer questions and the expected key facts. 'Generated in a separate, isolated step' never says who generates it or what context they have, so the test author and the optimizer can be the same agent session.",
+  "guard_snippet": "Require frozen-set generation, including expected key facts, to run in a separate agent process with no shared context, memory or files. The optimizing session must never have the generated cases in its context, and the report card should record the generator's identity and isolation proof.",
+  "potential_consequence": "The agent writes tests it already knows the answers to and grades its own work, so a passing gate proves little. This undermines the 'release gate' promise that sets the product apart."
+ },
+ {
+  "lens": "adversarial",
+  "location": "FR-31 / FR-30 (3 runs per case) vs FR-31 consequence (decoding settings and seed pinned)",
+  "trigger_condition": "Each case runs 3 times and must pass all 3, but temperature and seed are pinned. With a fixed seed (or temperature 0), the 3 runs are identical, so the repeat adds nothing. If seeds vary, 'seed pinned' is false.",
+  "guard_snippet": "Specify the repeat semantics: 3 runs with 3 different pinned seeds at a stated non-zero temperature, or drop the repeat and state that decoding is deterministic.",
+  "potential_consequence": "The 'strict gate' claim is hollow, or the requirement can't be implemented as written. Either way, published robustness claims mislead reviewers."
+ },
+ {
+  "lens": "adversarial",
+  "location": "FR-31 / FR-32 (threshold vs margin of error)",
+  "trigger_condition": "With 50 cases, an 80% score carries roughly ±11 points of margin. The PRD shows the margin on the report card but never says whether the threshold applies to the point estimate or to a confidence bound.",
+  "guard_snippet": "State explicitly that each threshold is compared to the point estimate (or to the lower bound of an X% interval), and give the exact pass count per category at minimum sizes (for example, 40/50 for correct-and-grounded).",
+  "potential_consequence": "Implementers pick different rules, the gate becomes non-reproducible, and bots near the threshold pass or fail on noise."
+ },
+ {
+  "lens": "adversarial",
+  "location": "FR-62 (per-bot rules folder on the allow-list) / FR-29",
+  "trigger_condition": "The allow-list includes a code folder ('code-based rules and guards'). Arbitrary code there runs at test time and can read files, detect test-runner conditions or hardcode answers. The FR-29 overlap scan catches only literal question/answer matches.",
+  "guard_snippet": "Run per-bot rules in a sandbox with no filesystem or network access beyond the snapshot. Forbid I/O APIs through static checks, give the test runner a process identity the rules can't detect, and run the frozen set from a location the rules process can't read.",
+  "potential_consequence": "The allow-list becomes an escape hatch, letting an agent game the gate with code the governance section says it cannot write."
+ },
+ {
+  "lens": "adversarial",
+  "location": "FR-30 consequence (correcting a mislabeled case)",
+  "trigger_condition": "Any party can declare a frozen case 'mislabeled' and re-hash it. There is no rule for who may do this, what approval it needs, or whether it counts against the 3-re-run limit.",
+  "guard_snippet": "Only the builder, or the maintainer for demo bots, can approve a relabel, with a written reason shown on the report card. Relabels must not be possible between a failing gate run and the next re-run without counting as a re-run.",
+  "potential_consequence": "Failing cases get relabeled until the bot passes. This quietly bypasses the frozen set and SM-C3."
+ },
+ {
+  "lens": "adversarial",
+  "location": "FR-29 (max 3 gate re-runs) / FR-17 / FR-36",
+  "trigger_condition": "After 3 failed re-runs the bot doesn't ship, but the PRD never says whether the builder can add data or change scope and restart. If restarting regenerates the frozen set and resets the counter, the limit means nothing. If it doesn't, the build hits a dead end.",
+  "guard_snippet": "Define the restart path. A data or scope change returns the build to data gathering, generates a new frozen set with a new hash, and carries a cumulative frozen-set run count (across all sets) onto the report card.",
+  "potential_consequence": "Either builders are stuck with no recovery path, or the re-run cap is bypassed by trivial scope edits."
+ },
+ {
+  "lens": "adversarial",
+  "location": "FR-17 / SM-C2 (accepted coverage gaps)",
+  "trigger_condition": "There is no cap on accepted gaps. Each accepted gap moves out of scope and becomes an easy 'I don't know' or hand-off case. A builder or agent can accept most gaps and still pass with minimal coverage. SM-C2 is only a counter-metric with no limit.",
+  "guard_snippet": "Set a maximum share of the spec's customer questions that can be accepted as gaps (for example, 30%), or block shipping above it. Accepted-gap questions must not count toward the 'I don't know' minimum.",
+  "potential_consequence": "Bots ship that technically pass but answer almost nothing. That is exactly the 'passing by cutting scope' the PRD claims to prevent."
+ },
+ {
+  "lens": "adversarial",
+  "location": "FR-50 (test data verified through the Shopify API)",
+  "trigger_condition": "Confirming a store is a 'development store' doesn't prove its data is test data. A builder can import a real customer CSV into a dev store. With the fixed, on-screen `0000` code and a public live link, anyone who knows a customer's email can see their orders.",
+  "guard_snippet": "Require Shopify demo data to come from a factory-generated seed that the agent writes and fingerprints, as is already required for SaaS. Refuse to serve customer data if the store's records don't match the seed fingerprint.",
+  "potential_consequence": "Real personal data is exposed publicly behind a known code, a privacy incident that contradicts the 'never for real customer data' promise."
+ },
+ {
+  "lens": "adversarial",
+  "location": "FR-49 (attempt limits) vs FR-50 (fixed `0000` code shown on screen)",
+  "trigger_condition": "In demo mode the code is fixed and displayed, so the one-time code proves nothing. The only identity check left is knowing an email. The attempt limits and the 'binding is the guarantee' claim (FR-32) suggest a security that doesn't exist in v1.",
+  "guard_snippet": "State in FR-49 and on the report card that in v1 demo mode, verification reduces to knowing the email. Leak tests then only prove that session binding works, not that verification does.",
+  "potential_consequence": "Reviewers and builders overestimate the security of customer-data bots. The report card's leak-test claim misleads."
+ },
+ {
+  "lens": "adversarial",
+  "location": "FR-48 (refund request sent through the hand-off target)",
+  "trigger_condition": "The hand-off target is 'a link or an email'. The bot can't 'send' a request to a link, and sending to an email needs outbound email delivery, which v1 explicitly lacks (FR-50, §6.2). There is no defined delivery mechanism.",
+  "guard_snippet": "Define the mechanism: either show the customer a pre-filled request (mailto link or form) that they send themselves, or add an outbound notification channel and list it as the one write path, with its own tests.",
+  "potential_consequence": "The one allowed write action can't be built as specified, or gets built as an untested outbound channel."
+ },
+ {
+  "lens": "adversarial",
+  "location": "FR-14 / FR-43 (GitHub push and history rewrite)",
+  "trigger_condition": "One opt-in authorizes every later push 'without further prompts'. On a hit, the agent removes the item from the full git history on its own. If the commit was already pushed, that requires a force-push, and the secret was already exposed. Also, creating a new repo requires account-level permissions, which contradicts 'access limited to the newly created repo'.",
+  "guard_snippet": "Require builder confirmation before any history rewrite or force-push. Treat any secret found in already-pushed history as exposed, so rotation is mandatory and not just flagged. Split the steps: the builder creates the repo, or grants a one-time creation scope, and the agent then gets a token scoped to that repo only.",
+  "potential_consequence": "Destructive git operations run unattended, secrets stay live after exposure, and the scoping promise can't be met."
+ },
+ {
+  "lens": "adversarial",
+  "location": "FR-27 / FR-6 / FR-38 / FR-5 (Modal credit budget)",
+  "trigger_condition": "Only the DPO cost is estimated, yet the same free credits also pay for gate runs on Modal (3 runs per case × 180+ cases × up to 4 gate runs), parity subsets and live-build hosting. FR-27 also says the agent 'never spends beyond free credits' and in the same requirement lets the builder 'add credits'.",
+  "guard_snippet": "Estimate and show one credit budget covering DPO, gate runs and hosting before optimization starts. Settle whether paid credits are allowed: if yes, the builder must approve each spend; if no, remove 'add credits'.",
+  "potential_consequence": "Credits run out mid-gate or right after launch, the live bot stops, and the 'free default path' claim fails in practice."
+ },
+ {
+  "lens": "adversarial",
+  "location": "FR-55 (cost comparison) / §6.3 cut item 3 / Vision",
+  "trigger_condition": "The cost claim compares the local Docker bundle with the Gemini API. The hosted live build, which is the real counterpart to an API bot, isn't costed. The cut order can remove the local Docker bundle, while the head-to-head is 'never cut', so the cost claim could lose its basis.",
+  "guard_snippet": "Add the live-build cost (Modal GPU, including cold-start and keep-warm) to the cost table. Define how local compute cost is computed (hardware amortization, power). Either make the local bundle never-cut or name a cost basis to use if it's cut.",
+  "potential_consequence": "The headline '1/5 the cost' claim looks cherry-picked, or becomes impossible to compute after a scope cut."
+ },
+ {
+  "lens": "adversarial",
+  "location": "SM-2 vs FR-55",
+  "trigger_condition": "SM-2 says 'within 5 points', lists only 'I don't know', leaks and injection, and says 'costs less'. FR-55 uses a CI lower bound above −5, adds false refusal and tool calls, and targets at most one fifth of the cost.",
+  "guard_snippet": "Rewrite SM-2 to match FR-55 exactly: the same CI test, the same six measures, and the one-fifth cost target, or explicitly mark the cost part as a stretch.",
+  "potential_consequence": "Success can be claimed under the looser SM-2 wording while failing FR-55, which damages credibility with reviewers."
+ },
+ {
+  "lens": "adversarial",
+  "location": "FR-54 (fine-tune must beat base; retrain until it does)",
+  "trigger_condition": "There is no stop condition, and every retrain is checked on the same held-out split of the shared behavior set. Repeated retrain-and-test cycles overfit that split, and the project has no exit if the 5-point lift is never reached.",
+  "guard_snippet": "Cap the number of retrain cycles. Keep a sealed final split that is used once after the last training run. Define the decision if the cap is reached (for example, re-scope or descope), and record the attempt count on the scorecard.",
+  "potential_consequence": "The whole launch can block indefinitely, or a lift that only holds on an over-used test split gets published."
+ },
+ {
+  "lens": "adversarial",
+  "location": "FR-28 / FR-26 (adapter keep rule, dev-set size)",
+  "trigger_condition": "The adapter is kept if it 'improves' on a dev-holdout of unspecified size, by any margin. The dev set's minimum size is never defined, even though it has to supply 100 or more preference pairs plus a separate holdout.",
+  "guard_snippet": "Set a minimum dev-set size and holdout size, and require a minimum improvement (or a paired-CI test) before keeping the adapter.",
+  "potential_consequence": "Adapters are kept or dropped on noise, and the dev set may be too small to build the required pairs."
+ },
+ {
+  "lens": "adversarial",
+  "location": "FR-39 vs §8 Demo hosting",
+  "trigger_condition": "FR-39 offers builders a per-visitor rate limit and daily cap on live builds, and the default is never stated. §8 says the demo bots, which are themselves live builds on a public free tier, have 'no rate limit or kill switch'.",
+  "guard_snippet": "Turn abuse protection on by default for all live builds, demo bots included, or explain why demo bots are exempt. State the default values.",
+  "potential_consequence": "Public demo links are the most exposed endpoints and the least protected. One abusive user can exhaust the maintainer's tier during the review window."
+ },
+ {
+  "lens": "adversarial",
+  "location": "FR-18 / FR-22 / FR-37 (credentials in the local Docker bundle)",
+  "trigger_condition": "A customer-data bot's local bundle needs its live-data credentials at runtime, but `.env*` files are excluded and credentials are 'server-side only'. The PRD never says how a local bundle gets its Shopify or SaaS token.",
+  "guard_snippet": "Specify runtime credential provisioning for the local bundle, for example a first-run prompt into the OS keychain or a Docker secret, and test that the bundle refuses to start without it.",
+  "potential_consequence": "Local customer-data bundles either don't work, or builders hardcode tokens into the config, which defeats the secret scan."
+ },
+ {
+  "lens": "adversarial",
+  "location": "FR-47 (transcripts and hand-off)",
+  "trigger_condition": "An 'unguessable' transcript ID is the only access control described. The PRD never says how the human hand-off target views transcripts or who else can. Transcripts may hold order details and other personal data for 30 days, and the storage location is an open question.",
+  "guard_snippet": "Define a transcript viewer that only the builder or hand-off target can access, with authentication. Redact customer personal data beyond the one-time codes, and specify deletion at 30 days per deployment target.",
+  "potential_consequence": "Anyone who gets a transcript ID can read a customer's conversation. Retention is unenforced on local bundles."
+ },
+ {
+  "lens": "adversarial",
+  "location": "FR-38 (partial deploy: 'rolls back or records the partial state')",
+  "trigger_condition": "Either outcome is allowed. Recording the partial state leaves a Modal GPU deployment running with no website, using the builder's credits.",
+  "guard_snippet": "Require rollback of the Modal deployment when the Vercel deploy fails, or scale it to zero, and test that no billable resource is left running after a failed live build.",
+  "potential_consequence": "Builders' free credits drain silently on an unusable deployment."
+ },
+ {
+  "lens": "adversarial",
+  "location": "FR-2 / §4.1 (model download before target selection)",
+  "trigger_condition": "The multi-GB shared-model download starts before the first interview question, before the builder picks deployment targets and before `doctor` has checked disk space. Live-build-only builders, or machines that fail FR-3, download it for nothing.",
+  "guard_snippet": "Run a quick disk-space check before the download. Pause or cancel the download if the builder chooses live build only or the machine fails `doctor`, unless the local gate or DPO actually needs the local copy.",
+  "potential_consequence": "Wasted bandwidth and disk, and possibly a full disk before the health check would have warned the builder."
+ },
+ {
+  "lens": "adversarial",
+  "location": "FR-61 (fixed stage list) vs §4 feature structure",
+  "trigger_condition": "The stage list (install … eval, optimization, deploy) has no separate release gate, secret scan or build, website design, report card or GitHub push, yet those carry definitions of done elsewhere. 'Eval' is ambiguous between the dev-set evaluation and the gate.",
+  "guard_snippet": "Make FR-61's stage list match the §4 features one to one (including build, secret scan, release gate, website, report card and GitHub push), each with a named definition of done.",
+  "potential_consequence": "Architecture and epics get built from an inconsistent stage list, so gate and ship steps lack the governance FR-61 promises."
+ },
+ {
+  "lens": "adversarial",
+  "location": "§1 Vision / §2.1 ('same quality' for builders' bots)",
+  "trigger_condition": "The Vision says a bot costs far less 'at the same quality', but only the two demo bots are compared to Gemini 4. Builders' bots have no frontier comparison and no LLM judge, and the outside-builder success metric is deferred.",
+  "guard_snippet": "Reword the Vision to limit the 'same quality' claim to the demo bots. State that builders' bots carry only the gate's absolute thresholds.",
+  "potential_consequence": "Builders infer a quality guarantee for their own bots that the factory never measures, and that overclaim is exactly what a reviewer will catch."
+ },
+ {
+  "lens": "adversarial",
+  "location": "FR-20 (personal-data scan of the knowledge snapshot)",
+  "trigger_condition": "The snapshot is scanned for customer personal data, but nothing says what happens when the scan finds some (fail, redact or ask). Legitimate public contact details, such as staff names or support emails on crawled pages, may also trigger it.",
+  "guard_snippet": "Define the action on detection (for example, redact and list it for the builder to confirm, or fail the build), and say how business contact details are allow-listed.",
+  "potential_consequence": "Either personal data reaches the index and is served to anyone, or builds fail on harmless public contact pages."
+ },
+ {
+  "location": "prd.md:89-95",
+  "trigger_condition": "Shared-model download keeps failing, or is still running when the interview ends",
+  "guard_snippet": "on download_fail: retry max N with backoff, then stop with reason; build_stage requires model_download == complete, else wait with progress or pause",
+  "potential_consequence": "Retries never end, or the build starts with no model present",
+  "lens": "edge-case-hunter"
+ },
+ {
+  "location": "prd.md:90-104",
+  "trigger_condition": "Model download starts before doctor checks disk space",
+  "guard_snippet": "preflight free_disk >= model_size + margin before starting the download (FR-2), not only at doctor (FR-3)",
+  "potential_consequence": "Download fills the disk partway through and fails late",
+  "lens": "edge-case-hunter"
+ },
+ {
+  "location": "prd.md:103",
+  "trigger_condition": "Doctor credit check fails although FR-27 lets a bot continue without DPO",
+  "guard_snippet": "doctor: credits < dpo_estimate -> warn and set dpo_not_run path; fail only if credits < minimum for gate and hosting",
+  "potential_consequence": "Short credits stop the pipeline in one place and are allowed in another",
+  "lens": "edge-case-hunter"
+ },
+ {
+  "location": "prd.md:105-131",
+  "trigger_condition": "Machine fails FR-3 and builder also declines the live build",
+  "guard_snippet": "if no target is selectable: stop with explanation and offer pause or exit; never leave the build blocked silently",
+  "potential_consequence": "Build can never start and has no defined exit",
+  "lens": "edge-case-hunter"
+ },
+ {
+  "location": "prd.md:108-112",
+  "trigger_condition": "Builder uses an alternative provider instead of Modal",
+  "guard_snippet": "define alternative-provider paths for the gate target (FR-6), live-build hosting (FR-38), parity (FR-35) and the no-payment check",
+  "potential_consequence": "Gate, live build and parity steps only name Modal and break",
+  "lens": "edge-case-hunter"
+ },
+ {
+  "location": "prd.md:122",
+  "trigger_condition": "Modal sign-in happens before the builder chooses the live build",
+  "guard_snippet": "show the free-tier disclosure before the Modal sign-in for every builder, or reword to: before the first live-build sign-in",
+  "potential_consequence": "Disclosure-before-first-sign-in rule cannot be met",
+  "lens": "edge-case-hunter"
+ },
+ {
+  "location": "prd.md:150",
+  "trigger_condition": "Builder keeps answering 'I don't know' to a required field",
+  "guard_snippet": "after K reformulations: offer a default with confirmation, or a pause or exit path",
+  "potential_consequence": "Interview loops forever and the required field is never filled",
+  "lens": "edge-case-hunter"
+ },
+ {
+  "location": "prd.md:164-168",
+  "trigger_condition": "Hand-off target is malformed, unreachable or a dead link",
+  "guard_snippet": "validate email/URL format and reachability at spec time; reject an invalid target like an empty one",
+  "potential_consequence": "Every hand-off and refund request goes to a dead contact",
+  "lens": "edge-case-hunter"
+ },
+ {
+  "location": "prd.md:187-188",
+  "trigger_condition": "Pause or restart during a running DPO job, gate run, deploy or push",
+  "guard_snippet": "persist external job ids; on resume reattach or cancel the job; define whether a gate interrupted midway counts as a run",
+  "potential_consequence": "Orphaned jobs burn credits, gate runs double-count, deploys stay half-done",
+  "lens": "edge-case-hunter"
+ },
+ {
+  "location": "prd.md:187-188",
+  "trigger_condition": "Resume happens after sign-in sessions expired or external state changed",
+  "guard_snippet": "on resume: re-run doctor account and credit checks and re-verify the snapshot and store hashes before continuing",
+  "potential_consequence": "Resumed stage fails on expired auth or stale data",
+  "lens": "edge-case-hunter"
+ },
+ {
+  "location": "prd.md:215-221",
+  "trigger_condition": "A conflict or gap can only be fixed by changing the bot spec",
+  "guard_snippet": "add a third option: revise spec -> reopen the interview questions -> new read-back -> redo the coverage check",
+  "potential_consequence": "Builder cannot fix a conflict, so the pipeline is stuck",
+  "lens": "edge-case-hunter"
+ },
+ {
+  "location": "prd.md:221-223",
+  "trigger_condition": "Builder accepts so many gaps that too few in-scope questions remain",
+  "guard_snippet": "block accept-and-continue if the remaining scope cannot meet the FR-32 category minimums",
+  "potential_consequence": "test refuses to run later and the bot cannot reach the gate",
+  "lens": "edge-case-hunter"
+ },
+ {
+  "location": "prd.md:237-239",
+  "trigger_condition": "Only some crawled pages fail, or the site is very large",
+  "guard_snippet": "report per-page failure codes; set page and time caps; define a minimum success ratio for continuing",
+  "potential_consequence": "Reason codes only cover a total failure, so partial results go unhandled",
+  "lens": "edge-case-hunter"
+ },
+ {
+  "location": "prd.md:239",
+  "trigger_condition": "Crawled text is flagged as instruction-like",
+  "guard_snippet": "flagged -> exclude from the snapshot, or ask the builder to keep or drop it; record the decision",
+  "potential_consequence": "Flag has no outcome, so the injected text may still be indexed",
+  "lens": "edge-case-hunter"
+ },
+ {
+  "location": "prd.md:252",
+  "trigger_condition": "PII scan finds personal data in sources, or test-data PII in pairs (FR-26)",
+  "guard_snippet": "on hit: redact or drop with a builder notice; allowlist fingerprinted test-store records",
+  "potential_consequence": "No defined action; fake test data blocks tool-use preference pairs",
+  "lens": "edge-case-hunter"
+ },
+ {
+  "location": "prd.md:253-254",
+  "trigger_condition": "Retrieval tuning (FR-25) changes the settings the snapshot hash depends on",
+  "guard_snippet": "hash content only, separate from retrieval settings; or recommit the snapshot hash after tuning, before the gate",
+  "potential_consequence": "test aborts on a hash mismatch after normal optimization",
+  "lens": "edge-case-hunter"
+ },
+ {
+  "location": "prd.md:264-267",
+  "trigger_condition": "Builder's source document legitimately contains a string that matches a secret pattern",
+  "guard_snippet": "on a source-document hit: show the location and let the builder confirm a false positive or remove the doc",
+  "potential_consequence": "Build fails for good, because sources are outside the allow-list",
+  "lens": "edge-case-hunter"
+ },
+ {
+  "location": "prd.md:287-301",
+  "trigger_condition": "Dev set too small to make 100 pairs and keep a dev-holdout",
+  "guard_snippet": "define dev-set and holdout minimum sizes; generate more dev questions or fail with a reason",
+  "potential_consequence": "100-pair minimum is unreachable, or the holdout is reused for pairs",
+  "lens": "edge-case-hunter"
+ },
+ {
+  "location": "prd.md:301",
+  "trigger_condition": "Builder disagrees with the agent's sampled pair choices, or fewer than 10 agent-judged pairs",
+  "guard_snippet": "disagreement rate > X -> builder rejudges, or agent pairs are discarded; sample = min(10, agent_pairs)",
+  "potential_consequence": "Sample review has no effect, or the review requirement cannot be met",
+  "lens": "edge-case-hunter"
+ },
+ {
+  "location": "prd.md:307-308",
+  "trigger_condition": "Builder adds paid credits, but the agent never spends beyond free credits",
+  "guard_snippet": "define the budget as the builder-approved credit cap, not free credits only",
+  "potential_consequence": "Adding credits cannot unblock DPO, so the pause path never succeeds",
+  "lens": "edge-case-hunter"
+ },
+ {
+  "location": "prd.md:304-308",
+  "trigger_condition": "DPO job fails midway or overruns its estimate",
+  "guard_snippet": "cap job spend at the approved estimate; on failure retry once, then fall back to rules-only with a DPO-failed flag",
+  "potential_consequence": "Credits are spent with no adapter and no defined next state",
+  "lens": "edge-case-hunter"
+ },
+ {
+  "location": "prd.md:307-308",
+  "trigger_condition": "DPO uses up the credits that Modal gate runs and live hosting also need",
+  "guard_snippet": "estimate total credits for DPO + gate runs x4 + hosting; reserve the gate and hosting share before DPO",
+  "potential_consequence": "Gate runs fail with errors, or the live bot is dead at launch",
+  "lens": "edge-case-hunter"
+ },
+ {
+  "location": "prd.md:313-316",
+  "trigger_condition": "Adapter worsens false refusal or tool calls, or ties on correct-and-grounded",
+  "guard_snippet": "keep the adapter only if CG improves by more than a stated margin and no metric in the FR-31 set gets worse",
+  "potential_consequence": "Adapter that hurts tool calls or refusals still ships",
+  "lens": "edge-case-hunter"
+ },
+ {
+  "location": "prd.md:322",
+  "trigger_condition": "Access log shows the agent read the frozen set",
+  "guard_snippet": "on contamination: invalidate the frozen set, regenerate it in isolation, recommit the hash, reset the run count with a disclosure",
+  "potential_consequence": "Gate fails for good, or the contaminated set is reused",
+  "lens": "edge-case-hunter"
+ },
+ {
+  "location": "prd.md:324-325",
+  "trigger_condition": "After 3 failed re-runs the builder changes data or scope and tries again",
+  "guard_snippet": "define a restart: new spec version -> new frozen set and hash -> run count resets with the history kept on the report card",
+  "potential_consequence": "Builder has no path to the fix the report card recommends",
+  "lens": "edge-case-hunter"
+ },
+ {
+  "location": "prd.md:322-337",
+  "trigger_condition": "Gate aborts on a hash, seed, category-minimum or rule-overlap check",
+  "guard_snippet": "state whether an aborted or invalidated gate run counts toward the 3 re-runs",
+  "potential_consequence": "Re-run budget is used up by infrastructure aborts, or abuse is not counted",
+  "lens": "edge-case-hunter"
+ },
+ {
+  "location": "prd.md:343",
+  "trigger_condition": "Mislabeled case found after final gate, or after the re-run limit is reached",
+  "guard_snippet": "mislabel fix: new hash commit outside the run count; exempt the frozen-set path from the FR-62 diff check",
+  "potential_consequence": "Correction triggers a test refusal or goes over the re-run cap",
+  "lens": "edge-case-hunter"
+ },
+ {
+  "location": "prd.md:341",
+  "trigger_condition": "Demo bot's sealed confirmation set fails after it passed the gate",
+  "guard_snippet": "define whether a confirmation-set failure blocks shipping or the launch, or is only published",
+  "potential_consequence": "Launch decision is undefined when the confirmation set contradicts the gate",
+  "lens": "edge-case-hunter"
+ },
+ {
+  "location": "prd.md:131",
+  "trigger_condition": "Builder selected both deployment targets",
+  "guard_snippet": "run the full gate on every selected target; ship only the targets that pass",
+  "potential_consequence": "Gate runs on one target; the untested target still ships",
+  "lens": "edge-case-hunter"
+ },
+ {
+  "location": "prd.md:358-362",
+  "trigger_condition": "Slow CPU-only Mac responses hit an undefined per-case timeout",
+  "guard_snippet": "define per-target per-case timeout values derived from measured latency",
+  "potential_consequence": "Slow hardware fails the gate on timeouts, not answer quality",
+  "lens": "edge-case-hunter"
+ },
+ {
+  "location": "prd.md:383",
+  "trigger_condition": "Judge kappa is at least 0.7 in some categories and below in others",
+  "guard_snippet": "require kappa >= 0.7 in every category, or score per category with fallback to code checks",
+  "potential_consequence": "Unclear whether judge scores count, which blocks demo gate numbers",
+  "lens": "edge-case-hunter"
+ },
+ {
+  "location": "prd.md:402-403",
+  "trigger_condition": "Parity subset shows different results across targets",
+  "guard_snippet": "define a parity pass criterion, e.g. max per-case disagreement; on failure block shipping on the divergent target",
+  "potential_consequence": "Parity runs but a failure changes nothing",
+  "lens": "edge-case-hunter"
+ },
+ {
+  "location": "prd.md:421",
+  "trigger_condition": "Modal deploy fails, or Vercel fails and the choice is to record partial state",
+  "guard_snippet": "handle Modal failure; on partial state, stop the Modal app or report the running cost and give the builder resume steps",
+  "potential_consequence": "Orphaned Modal deployment burns credits with no reachable site",
+  "lens": "edge-case-hunter"
+ },
+ {
+  "location": "prd.md:432",
+  "trigger_condition": "Builder declines abuse protection on the public link",
+  "guard_snippet": "apply default rate limit and daily cap unless the builder explicitly disables them with a credit-drain warning",
+  "potential_consequence": "Public link drains the builder's GPU credits with no limit",
+  "lens": "edge-case-hunter"
+ },
+ {
+  "location": "prd.md:438-439",
+  "trigger_condition": "Builder confirms skipping the website when the local bundle is unavailable",
+  "guard_snippet": "zero targets -> do not enter ship; mark the bot not-deployed on the report card and skip the deploy steps",
+  "potential_consequence": "Ship stage runs with zero targets, against FR-6",
+  "lens": "edge-case-hunter"
+ },
+ {
+  "location": "prd.md:438",
+  "trigger_condition": "Skipping the website after the gate ran on the Modal target only",
+  "guard_snippet": "if the shipped target was not gated, rerun the gate on the local target before shipping",
+  "potential_consequence": "Local bundle ships ungated, against FR-35 test-what-ships",
+  "lens": "edge-case-hunter"
+ },
+ {
+  "location": "prd.md:456",
+  "trigger_condition": "Sensitive item is removed by rewriting git history",
+  "guard_snippet": "after a rewrite, re-point the gate baseline and the committed hash references to the new commits, or forbid rewriting gated commits",
+  "potential_consequence": "Committed gate baseline and hashes are orphaned, so test refuses or aborts",
+  "lens": "edge-case-hunter"
+ },
+ {
+  "location": "prd.md:453-458",
+  "trigger_condition": "Repo name is taken, creation fails, or the token cannot create a repo",
+  "guard_snippet": "on name collision use a suffix or ask; scope: create-repo permission first, then narrow to that repo",
+  "potential_consequence": "Push opt-in fails with no defined handling",
+  "lens": "edge-case-hunter"
+ },
+ {
+  "location": "prd.md:494",
+  "trigger_condition": "Hand-off target is a link, not an email, when a refund request is sent",
+  "guard_snippet": "refund_enabled requires an email hand-off target, or define how a request is delivered to a link",
+  "potential_consequence": "Refund request has no delivery channel",
+  "lens": "edge-case-hunter"
+ },
+ {
+  "location": "prd.md:494-499",
+  "trigger_condition": "Customer asks for the same refund repeatedly",
+  "guard_snippet": "dedupe by order id + transcript; tell the customer a request is already pending",
+  "potential_consequence": "Duplicate refund requests flood human review",
+  "lens": "edge-case-hunter"
+ },
+ {
+  "location": "prd.md:510-511",
+  "trigger_condition": "An email matches several customer records, including original and guest emails",
+  "guard_snippet": "if more than one customer matches: refuse and hand off, or bind to all orders carrying that exact email only",
+  "potential_consequence": "Verified identity covers another customer's records",
+  "lens": "edge-case-hunter"
+ },
+ {
+  "location": "prd.md:509",
+  "trigger_condition": "New verification starts but fails partway",
+  "guard_snippet": "drop the current identity when a new verification starts, before the code is checked",
+  "potential_consequence": "Previous customer's identity stays active after a failed switch",
+  "lens": "edge-case-hunter"
+ },
+ {
+  "location": "prd.md:502-509",
+  "trigger_condition": "Verified session idles or the browser is shared",
+  "guard_snippet": "set a verified-session TTL and an idle timeout; clear identity on expiry",
+  "potential_consequence": "Next person on the device sees the prior customer's records",
+  "lens": "edge-case-hunter"
+ },
+ {
+  "location": "prd.md:519",
+  "trigger_condition": "Builder legitimately updates the SaaS test dataset after fingerprinting",
+  "guard_snippet": "re-seed and re-fingerprint on approved dataset change, then rerun the gate",
+  "potential_consequence": "Bot refuses customer data at every session start",
+  "lens": "edge-case-hunter"
+ },
+ {
+  "location": "prd.md:551",
+  "trigger_condition": "Fine-tune never reaches the 5-point lift",
+  "guard_snippet": "cap training iterations; on cap, stop and publish the result or rescope; define a launch decision",
+  "potential_consequence": "Training loop with no end blocks launch indefinitely",
+  "lens": "edge-case-hunter"
+ },
+ {
+  "location": "prd.md:685",
+  "trigger_condition": "Cut 3 removes the local Docker bundle",
+  "guard_snippet": "if the bundle is cut, redefine the FR-55 cost basis (e.g. Modal hosting cost) and the FR-40 skip fallback",
+  "potential_consequence": "Cost table, which cannot be cut, loses its measured basis",
+  "lens": "edge-case-hunter"
+ },
+ {
+  "location": "prd.md:601",
+  "trigger_condition": "Stage list has no release gate, ship or push stage, and no loop back to optimization",
+  "guard_snippet": "add the build, gate, ship and push stages and the gate -> optimization re-run edge to the versioned stage list",
+  "potential_consequence": "Re-run loop and later stages have no definition of done",
+  "lens": "edge-case-hunter"
+ },
+ {
+  "location": "prd.md:604-608",
+  "trigger_condition": "Adapter, snapshot, added data or frozen-set files change after the gate baseline",
+  "guard_snippet": "list the pipeline-owned output paths as allowed, or exempt them from the test diff check",
+  "potential_consequence": "test refuses to run after normal DPO or add-data steps",
+  "lens": "edge-case-hunter"
+ },
+ {
+  "location": "prd.md:617",
+  "trigger_condition": "Pipeline ends on gate failure, or later pushes and a live build need sessions",
+  "guard_snippet": "define sign-out on every end state; keep deploy and push credentials scoped; re-auth path for later pushes",
+  "potential_consequence": "Sessions linger after failure, or the FR-14 later pushes fail after sign-out",
+  "lens": "edge-case-hunter"
+ }
+]
