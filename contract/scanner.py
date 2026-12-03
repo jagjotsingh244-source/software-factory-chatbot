@@ -11,10 +11,10 @@ from pathlib import Path
 
 from contract.hashing import content_hash
 
-SCANNER_VERSION = "1"
+SCANNER_VERSION = "2"
 
 _PRIVATE_KEY = r"-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----"
-_ASSIGNED_WORDS = r"(?:password|passwd|secret|token|api[_-]?key)"
+_ASSIGNED_WORDS = r"(?:password|passwd|secret(?:[_-]access)?(?:[_-]?key)?|token|api[_-]?key)"
 
 # (pattern ID, regex, flags, group holding the secret or None for the whole match).
 # Order matters: when matches overlap, the earlier entry wins.
@@ -42,7 +42,7 @@ PATTERNS: tuple[tuple[str, str, int, str | None], ...] = (
     ("bearer-token", r"\bbearer\s+[A-Za-z0-9._~+/=-]{20,}", re.IGNORECASE, None),
     (
         "assigned-secret",
-        _ASSIGNED_WORDS + r"""["']?\s*[:=]\s*["']?(?P<secret>[^\s"',;]{4,})""",
+        _ASSIGNED_WORDS + r"""["']?\s*[:=]\s*["']?(?!\[[a-z]+ removed\])(?P<secret>[^\s"',;]{4,})""",
         re.IGNORECASE,
         "secret",
     ),
@@ -60,6 +60,11 @@ class Finding:
 
 class ScanError(OSError):
     """A file could not be scanned. Never names matched text."""
+
+
+def names_secret(key: str) -> bool:
+    """True when a field name says its value is a secret, such as `db_password`."""
+    return re.search(_ASSIGNED_WORDS + r"$", key, re.IGNORECASE) is not None
 
 
 def secret_spans(text: str) -> list[tuple[str, int, int]]:

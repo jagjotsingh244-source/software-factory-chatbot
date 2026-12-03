@@ -37,3 +37,14 @@ def test_write_runs_redactor_first(monkeypatch):
     write_log_line(stream, {"k": "anna@example.com"})
     assert stream.getvalue() == '{"R":"R"}\n'
     assert "anna@example.com" in calls
+
+
+def test_secret_named_key_hides_its_value():
+    line = redacted_json_line({"db_password": "hunter2-long", "max_tokens": "many"})
+    assert "hunter2" not in line
+    assert json.loads(line) == {"db_password": MARKS["secret"], "max_tokens": "many"}
+
+
+def test_keep_generator_applies_to_every_string():
+    line = redacted_json_line({"a": "help@x.example", "b": "help@x.example"}, keep=(k for k in ["help@x.example"]))
+    assert line.count("help@x.example") == 2

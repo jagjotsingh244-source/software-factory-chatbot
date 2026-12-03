@@ -96,6 +96,76 @@ deferred: []
   - `[low]` `[reject]` intent audit: log-write enforcement and sink wiring (commits, state, bundles) are not in this diff (intent-alignment) — wiring belongs to Stories 1.3 and later; this story provides the single redacting writer
   - `[low]` `[reject]` unexplained numpy/setuptools constraints, removed `added_by_story` filter in a test (blind, edge) — needed for the "identical in both envs" test; entries are now declared
 
+### 2026-12-03 — Review pass (follow-up)
+- verdicts: 66 findings — high 2, medium 15, low 43, false 6, maybe-false 0
+- findings:
+  - `[medium]` `[patch]` log writer writes a secret held under a secret-named key (blind) — reproduced; secret-named keys now hide a string value whole; test added
+  - `[low]` `[reject]` non-string values are not redacted (blind) — real, but personal data stored as an integer is unlikely and needs a new branch
+  - `[low]` `[reject]` carried: redacted dict keys collide (blind) — logged before as contrived
+  - `[low]` `[reject]` truncated private key with PEM headers or literal \n keeps its body (blind) — needs a key both encrypted or escaped and cut off; not everyday input
+  - `[low]` `[reject]` carried: quoted or delimiter-bearing passwords are missed or half redacted (blind) — logged before as a heuristic limit
+  - `[low]` `[reject]` whsec, glpat and URL-credential shapes missing; embedded-key word boundaries (blind) — new patterns beyond the specified list; the boundary half is carried
+  - `[medium]` `[patch]` phone pattern eats "date time" strings (blind) — reproduced; lookahead skips a leading ISO date; test and clean fixture line added. IP and bare 10-digit cases carried as heuristic limits
+  - `[medium]` `[patch]` dot-separated cards and similar formats pass (blind) — dot cards fixed with the card search; non-ASCII email, lowercase and PO box carried
+  - `[low]` `[reject]` scan_file reads UTF-16 as clean (blind) — real; UTF-16 sources are unlikely and BOM handling adds a branch
+  - `[low]` `[reject]` keep-list is exact and a None entry raises (blind) — exact match is what the spec asks; None fails loudly
+  - `[medium]` `[patch]` recall test counts a partly redacted value as caught (blind) — exact expected output asserted for every PII item
+  - `[low]` `[reject]` rates only shown on failure; clean set small (blind) — targets are asserted in CI as specified; coarse rates are a recorded residual risk
+  - `[low]` `[reject]` hashes do not cover code behaviour (blind) — version constants carry code changes; both bumped to 2 in this pass
+  - `[false]` `[reject]` no logging path when the redactor is unavailable (blind) — a typed error with nothing written is the required fail-closed behaviour
+  - `[low]` `[reject]` model URL dependency not in dependencies.yaml (blind) — license record exists and checks pass; publishing contract is not planned in this story
+  - `[high]` `[patch]` card followed by more digits is not redacted (edge) — reproduced with an expiry; every stretch of whole digit groups is now Luhn tried; tests added
+  - `[medium]` `[patch]` dot-grouped card passes (edge) — dot added as a card separator; test added
+  - `[low]` `[reject]` two phone numbers separated only by a space both pass (edge) — unusual writing; splitting oversize runs adds logic that misreads other numbers
+  - `[low]` `[reject]` phone next to a letter or after a period passes (edge) — rare form; loosening the boundaries raises false alarms
+  - `[low]` `[reject]` phones with slashes or spaced dashes pass (edge) — rare form; wider separators raise false alarms
+  - `[low]` `[reject]` carried: non-ASCII emails (edge) — logged before
+  - `[low]` `[reject]` carried: lowercase or long street addresses (edge) — logged before
+  - `[low]` `[reject]` carried: quoted secret with spaces (edge) — logged before
+  - `[low]` `[reject]` unquoted secret with comma or semicolon (edge) — uncommon; widening the value class eats surrounding punctuation
+  - `[medium]` `[patch]` SECRET_KEY= style names are not detected (edge) — reproduced; secret, secret_key and secret_access_key forms matched; test added
+  - `[low]` `[reject]` unterminated private key with headers (edge) — same reason as the blind row
+  - `[low]` `[reject]` carried: overlapping secret matches drop the longer tail (edge) — logged before
+  - `[low]` `[reject]` UTF-16 file scans clean (edge) — same reason as the blind row
+  - `[medium]` `[patch]` secret under a secret-named key is logged (edge) — fixed as above
+  - `[low]` `[reject]` carried: colliding redacted keys (edge) — logged before
+  - `[low]` `[reject]` integer phone or card values pass (edge) — unlikely; needs a new branch
+  - `[low]` `[patch]` a keep generator is used up after the first string (edge) — keep materialised once; test added
+  - `[low]` `[reject]` carried: text over one million characters raises (edge) — logged before
+  - `[medium]` `[patch]` redacting redacted text corrupts the mark and the scanner flags it (edge) — reproduced; assigned-secret skips an existing mark; test added
+  - `[false]` `[reject]` log writer has no version or hash (edge) — the story's acceptance criterion asks them of scanner and redactor only
+  - `[medium]` `[patch]` fixture tests accept partly leaked values (verification-gap) — exact expected strings per item
+  - `[low]` `[patch]` three-span merge untested (verification-gap) — test added
+  - `[low]` `[patch]` redactor hash only shown to cover the email regex (verification-gap) — hash test parametrised over its inputs
+  - `[low]` `[patch]` wrong model version refusal untested (verification-gap) — test added
+  - `[medium]` `[patch]` analysis failure after load untested (verification-gap) — test added, including empty stream
+  - `[high]` `[patch]` card followed by expiry or CVV passes (verification-gap) — fixed by the card search
+  - `[medium]` `[patch]` card after a phone leaks both in part (verification-gap) — cards are blanked before the phone pass; the whole stretch is now marked
+  - `[medium]` `[patch]` password under a key is logged (verification-gap) — fixed as above
+  - `[low]` `[reject]` integer values pass (verification-gap) — as above
+  - `[low]` `[reject]` carried: colliding keys (verification-gap) — logged before
+  - `[low]` `[reject]` carried: overlapping secrets leave a tail (verification-gap) — logged before
+  - `[medium]` `[patch]` key context lost in log writer (intent-alignment) — fixed as above
+  - `[low]` `[reject]` integer card value passes (intent-alignment) — as above
+  - `[low]` `[reject]` carried: colliding keys (intent-alignment) — logged before
+  - `[low]` `[reject]` canonical error can name a key holding personal data (intent-alignment) — needs a non-JSON value under a personal-data key
+  - `[false]` `[reject]` log writer lacks version and hash (intent-alignment) — not asked by the acceptance criterion
+  - `[low]` `[reject]` rates are not reported (intent-alignment) — asserted in CI as specified
+  - `[low]` `[reject]` secrets pad the pooled recall figure (intent-alignment) — per-item exact outputs now fail on any miss
+  - `[low]` `[patch]` losing all name detection still passes the rate test (intent-alignment) — per-item exact outputs catch it
+  - `[medium]` `[patch]` partial leaks score as caught (intent-alignment) — per-item exact outputs
+  - `[low]` `[reject]` lowercase street, lone first name and 7-digit phone pass (intent-alignment) — model and heuristic limits
+  - `[medium]` `[patch]` timestamps and IPs read as phones (intent-alignment) — timestamps fixed; IPs carried as a heuristic limit
+  - `[low]` `[reject]` assigned-secret flags prose and code (intent-alignment) — logged residual risk about placeholders
+  - `[low]` `[reject]` carried: quoted password half redacted (intent-alignment) — logged before
+  - `[low]` `[patch]` module docstring says patterns work without the model (intent-alignment) — docstring corrected
+  - `[false]` `[reject]` keep-list never exempts secrets and matches whole spans (intent-alignment) — exact strings are specified; secret exemption was a deliberate earlier patch
+  - `[low]` `[reject]` regex quantifiers are inline (intent-alignment) — pattern shape, covered by the hash; digit bounds are in constants
+  - `[false]` `[reject]` unlisted dependency and constraint changes (intent-alignment) — license check passes; constraints carried from the earlier pass
+  - `[false]` `[reject]` unjoined fixture fragments might trip push protection (intent-alignment) — both story commits are on origin with green CI
+  - `[low]` `[reject]` hash tests change one pattern only (intent-alignment) — redactor hash test now parametrised
+  - `[low]` `[reject]` model-missing case is simulated (intent-alignment) — the refusal branch itself is what runs
+
 ## Design Notes
 
 Presidio ships no street-address recogniser, so a `PatternRecognizer` (number, street words, suffix such as St/Ave/Road) is registered next to the built-in PERSON recogniser; the structured items stay outside Presidio so they work without the model. Hash covers pattern text, so any change to a pattern changes the hash that later manifests record (BD-8).
@@ -111,14 +181,18 @@ Presidio ships no street-address recogniser, so a `PatternRecognizer` (number, s
 
 Status: done
 
-**Summary:** `contract/` now holds a secret scanner (11 patterns, findings carry pattern ID, line, column, length only), a redactor (patterns plus Luhn for structured items; Presidio with pinned `en_core_web_sm` 3.8.0 for names and a custom address recogniser; keep-list; fail-closed), and a redacting log-line writer. Scanner and redactor have versions and hashes. Recall and false-alarm targets are provisional constants measured in CI.
+**Summary:** Follow-up review of the finished Story 1.2. This dispatch named the story key of an already `done` spec, so it was reviewed rather than built again in a second spec. Fixed: a card number followed by more digits (such as an expiry) was written in clear; dot-grouped cards; secrets under secret-named log keys; `SECRET_KEY=` style names; re-redaction corrupting marks; date-and-time strings read as phones; a `keep` generator being used up.
 
-**Files changed:** `contract/{scanner,redactor,logline}.py`; `contract/constants.yaml` (targets and redactor tunables); root `pyproject.toml`, `envs/*/pyproject.toml` (numpy and setuptools constraints so both envs resolve alike) and both lockfiles; `docs/licenses/python-packages.yaml` (21 records); spine Stack row; `tests/` (scanner, redactor, logline, PII fixture, repository test).
+**Files changed:**
+- `contract/redactor.py` -- card search over whole digit groups, phone pass ignores found cards and ISO dates, docstring, version 2.
+- `contract/scanner.py` -- wider secret names, existing marks skipped, `names_secret`, version 2.
+- `contract/logline.py` -- secret-named keys hide their value; `keep` materialised once.
+- `tests/` -- exact redacted output per fixture item, regression, fail-closed, merge and hash tests.
 
-**Review:** patches applied 4 (3 medium, 1 low); deferred 0; rejected findings and reasons are in the triage log.
+**Review:** patches applied by entry: 1 high (card leak), medium: key context, secret names, re-redaction, timestamps, weak fixture assertions and analysis-failure test; low: keep generator, merge, hash and model-version tests, docstring. Deferred: 0. Rejected findings and reasons are in the triage log.
 
-**Follow-up review recommended:** true. Three medium patches landed; the new span-merge path and the fixture-scale rates (about 25 items, 7 clean lines) are lightly exercised.
+**Follow-up review recommended:** true. The new card search is unreviewed: it tries many digit stretches, so long runs of separate numbers can pass Luhn by chance and be marked as cards, and a phone beside a card can merge into one card mark.
 
-**Verification:** both lockfiles current; `pytest` 207 passed in each env; `lint_deps`, `validate_schemas`, `check_licenses` exit 0. No fresh-clone sync and no CI run yet (not pushed).
+**Verification:** both lockfiles current; `pytest` 231 passed in each env; `lint_deps`, `validate_schemas`, `check_licenses` ok.
 
-**Residual risks:** phone pattern flags bare 10-digit numbers; address pattern needs a capitalised street name and suffix; `assigned-secret` flags placeholders; rates are coarse until Story 10.7.
+**Residual risks:** the earlier heuristic limits still stand (quoted passwords with spaces, overlapping secrets, lowercase addresses, non-ASCII emails, bare 10-digit numbers and IPs read as phones), plus UTF-16 files scanning clean, integer values in logs, and two phones separated only by a space. Fixture rates stay coarse until Story 10.7.

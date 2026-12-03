@@ -1,9 +1,9 @@
 """Redactor shared by logs, commits and bundles.
 
-Emails, phones, card numbers (Luhn checked) and secrets come from patterns and work
-without the model. Names and street addresses come from Presidio with the pinned
-spaCy model, on CPU. If Presidio or the model is missing the redactor raises
-`RedactorUnavailableError`; it never skips names silently.
+Emails, phones, card numbers (Luhn checked) and secrets come from patterns. Names and
+street addresses come from Presidio with the pinned spaCy model, on CPU. If Presidio
+or the model is missing, every call raises `RedactorUnavailableError`; it never skips
+names silently.
 """
 
 import re
@@ -16,7 +16,7 @@ from contract.artifacts import read_artifact
 from contract.hashing import content_hash
 from contract.scanner import scanner_hash, secret_spans
 
-REDACTOR_VERSION = "1"
+REDACTOR_VERSION = "2"
 MODEL_NAME = "en_core_web_sm"
 MODEL_VERSION = "3.8.0"
 
@@ -45,8 +45,10 @@ STREET_ADDRESS_SCORE = _CONSTANTS["redactor_street_address_score"]["value"]
 SCORE_THRESHOLD = _CONSTANTS["redactor_score_threshold"]["value"]
 
 EMAIL_REGEX = r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}"
-CARD_REGEX = r"(?<!\d)(?:\d[ -]?){12,18}\d(?!\d)"
-PHONE_REGEX = r"(?<![\w.])\+?\(?\d[\d ().-]{7,18}\d(?!\w)"
+# A run of digit groups; every stretch of whole groups in it is tried as a card.
+CARD_REGEX = r"\d+(?:[ .-]\d+)*"
+# The lookahead keeps "2026-12-03 14:22" from reading as a phone.
+PHONE_REGEX = r"(?<![\w.])(?!\d{4}-\d\d-\d\d)\+?\(?\d[\d ().-]{7,18}\d(?!\w)"
 CARD_DIGITS = tuple(_CONSTANTS["redactor_card_digits"]["value"])
 PHONE_DIGITS = tuple(_CONSTANTS["redactor_phone_digits"]["value"])
 
@@ -69,14 +71,31 @@ def luhn_ok(digits: str) -> bool:
     return total % 10 == 0
 
 
+def _card_spans(text: str) -> list[tuple[str, int, int]]:
+    spans = []
+    for run in _CARD.finditer(text):
+        groups = list(re.finditer(r"\d+", run.group()))
+        for index, first in enumerate(groups):
+            digits = ""
+            for last in groups[index:]:
+                digits += last.group()
+                if len(digits) > CARD_DIGITS[1]:
+                    break
+                if len(digits) >= CARD_DIGITS[0] and luhn_ok(digits):
+                    spans.append(("card", run.start() + first.start(), run.start() + last.end()))
+    return spans
+
+
 def _pattern_spans(text: str) -> list[tuple[str, int, int]]:
     spans = [("secret", s, e) for _, s, e in secret_spans(text)]
     spans += [("email", m.start(), m.end()) for m in _EMAIL.finditer(text)]
-    for match in _CARD.finditer(text):
-        digits = re.sub(r"\D", "", match.group())
-        if CARD_DIGITS[0] <= len(digits) <= CARD_DIGITS[1] and luhn_ok(digits):
-            spans.append(("card", match.start(), match.end()))
-    for match in _PHONE.finditer(text):
+    cards = _card_spans(text)
+    spans += cards
+    # Blank the cards (same length) so a phone beside one is still matched on its own.
+    rest = text
+    for _, start, end in cards:
+        rest = rest[:start] + "#" * (end - start) + rest[end:]
+    for match in _PHONE.finditer(rest):
         digits = re.sub(r"\D", "", match.group())
         if not PHONE_DIGITS[0] <= len(digits) <= PHONE_DIGITS[1]:
             continue

@@ -15,12 +15,12 @@ secrets:
   - {id: assigned-secret, template: "password={s}", parts: ["hunt", "er2-long"]}
   - {id: assigned-secret, template: "\"api_key\": \"{s}\"", parts: ["k9f", "8s7d6f5g"]}
 pii:
-  - {text: "Write to anna.lee@example.com please.", expect: {email: ["anna.lee@example.com"]}}
-  - {text: "Phone +44 20 7946 0958 or (555) 123-4567.", expect: {phone: ["+44 20 7946 0958", "(555) 123-4567"]}}
-  - {text: "Card 4111 1111 1111 1111 was charged.", expect: {card: ["4111 1111 1111 1111"]}}
-  - {text: "My name is Maria Gonzalez and I need help.", expect: {name: ["Maria Gonzalez"]}}
-  - {text: "Ship it to 221 Baker Street tomorrow.", expect: {address: ["221 Baker Street"]}}
-  - {text: "John Smith lives at 45 Oak Avenue, email john@shop.example, phone 555-867-5309.", expect: {name: ["John Smith"], address: ["45 Oak Avenue"], email: ["john@shop.example"], phone: ["555-867-5309"]}}
+  - {text: "Write to anna.lee@example.com please.", redacted: "Write to [email removed] please.", expect: {email: ["anna.lee@example.com"]}}
+  - {text: "Phone +44 20 7946 0958 or (555) 123-4567.", redacted: "Phone [phone removed] or [phone removed].", expect: {phone: ["+44 20 7946 0958", "(555) 123-4567"]}}
+  - {text: "Card 4111 1111 1111 1111 was charged.", redacted: "Card [card removed] was charged.", expect: {card: ["4111 1111 1111 1111"]}}
+  - {text: "My name is Maria Gonzalez and I need help.", redacted: "My name is [name removed] and I need help.", expect: {name: ["Maria Gonzalez"]}}
+  - {text: "Ship it to 221 Baker Street tomorrow.", redacted: "Ship it to [address removed] tomorrow.", expect: {address: ["221 Baker Street"]}}
+  - {text: "John Smith lives at 45 Oak Avenue, email john@shop.example, phone 555-867-5309.", redacted: "[name removed] lives at [address removed], email [email removed], phone [phone removed].", expect: {name: ["John Smith"], address: ["45 Oak Avenue"], email: ["john@shop.example"], phone: ["555-867-5309"]}}
 clean:
   - "Our store opens at 9 am on weekdays."
   - "Order 4821 shipped on 2026-12-03 and arrives in 5 days."
@@ -29,3 +29,4 @@ clean:
   - "We sell tea, coffee and fresh bread."
   - "Thank you for contacting support. How can we help?"
   - "The password must be reset every year."
+  - "Logged at 2026-12-03 14:22:05 by the worker."
