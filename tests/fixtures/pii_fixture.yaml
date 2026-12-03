@@ -1,0 +1,31 @@
+# Fixture for the scanner and redactor. Secrets are fragments joined at test time, so
+# no real-looking secret sits in the repo. All people, numbers and addresses are made up.
+schema_version: 1
+secrets:
+  - {id: private-key-block, template: "{s}", parts: ["-----BEGIN RSA PRIV", "ATE KEY-----\nMIIBOgIBAAJBAKj34GkxFhD90vcNLYLInFEX6Ppy1tPf9Cnzj4p4WGeKLs1Pt8Qu\n-----END RSA PRIV", "ATE KEY-----"]}
+  - {id: aws-access-key, template: "aws_id {s} in the file", parts: ["AKI", "AIOSFODNN7EXAMPLE"]}
+  - {id: github-token, template: "clone with {s}", parts: ["gh", "p_", "abcdefghijklmnopqrstuvwxyz0123456789"]}
+  - {id: slack-token, template: "hook {s}", parts: ["xo", "xb-123456789012-abcdefABCDEF"]}
+  - {id: stripe-key, template: "{s}", parts: ["sk_", "live_", "abcdefghijklmnop1234"]}
+  - {id: google-api-key, template: "key {s}", parts: ["AI", "zaSyA1234567890abcdefghijklmnopqrstuv"]}
+  - {id: anthropic-key, template: "{s}", parts: ["sk-", "ant-", "api03-abcdefghijklmnopqrstuvwx"]}
+  - {id: openai-key, template: "{s}", parts: ["sk-", "proj-abcdefghijklmnopqrstuvwxyz1234"]}
+  - {id: jwt, template: "token was {s}.", parts: ["ey", "JhbGciOiJIUzI1NiJ9.", "ey", "JzdWIiOiIxMjM0NTY3ODkwIn0.", "abcdefghijklmnop12345"]}
+  - {id: bearer-token, template: "Authorization: {s}", parts: ["Bear", "er ", "abcdefghijklmnopqrstuvwx0123"]}
+  - {id: assigned-secret, template: "password={s}", parts: ["hunt", "er2-long"]}
+  - {id: assigned-secret, template: "\"api_key\": \"{s}\"", parts: ["k9f", "8s7d6f5g"]}
+pii:
+  - {text: "Write to anna.lee@example.com please.", expect: {email: ["anna.lee@example.com"]}}
+  - {text: "Phone +44 20 7946 0958 or (555) 123-4567.", expect: {phone: ["+44 20 7946 0958", "(555) 123-4567"]}}
+  - {text: "Card 4111 1111 1111 1111 was charged.", expect: {card: ["4111 1111 1111 1111"]}}
+  - {text: "My name is Maria Gonzalez and I need help.", expect: {name: ["Maria Gonzalez"]}}
+  - {text: "Ship it to 221 Baker Street tomorrow.", expect: {address: ["221 Baker Street"]}}
+  - {text: "John Smith lives at 45 Oak Avenue, email john@shop.example, phone 555-867-5309.", expect: {name: ["John Smith"], address: ["45 Oak Avenue"], email: ["john@shop.example"], phone: ["555-867-5309"]}}
+clean:
+  - "Our store opens at 9 am on weekdays."
+  - "Order 4821 shipped on 2026-12-03 and arrives in 5 days."
+  - "Refunds take 30 days. Please keep the receipt."
+  - "The 16 digit reference 1234 5678 9012 3456 is not a card."
+  - "We sell tea, coffee and fresh bread."
+  - "Thank you for contacting support. How can we help?"
+  - "The password must be reset every year."

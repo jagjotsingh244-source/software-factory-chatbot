@@ -472,7 +472,7 @@ Checked against PyPI, npm, GitHub and endoflife.date on 2026-11-30. vLLM was als
 | llama.cpp and its convert script | build b12859 |
 | sentence-transformers | 6.3.0 |
 | sqlite-vec | 0.1.9 |
-| Presidio analyzer and a spaCy English model (redactor, both envs) | pinned at Story 1.2 |
+| Presidio analyzer and a spaCy English model (redactor, both envs) | presidio-analyzer 2.2.366, spaCy 3.8.18, model en_core_web_sm 3.8.0 (pinned at Story 1.2) |
 | Modal client | 1.6.4 |
 | Google Cloud client libraries (Cloud Run, Firestore, Secret Manager) | pinned at kit release |
 | Vite | 8.4.0 |

@@ -2,4 +2,6 @@
 # Each entry: value, provisional, and either a reason (provisional) or an evidence record.
 #   example_name: {value: 0.5, provisional: true, reason: not yet measured}
 schema_version: 1
-constants: {}
+constants:
+  redactor_min_recall: {value: 0.9, provisional: true, reason: until Story 10.7}
+  redactor_max_false_alarm_rate: {value: 0.1, provisional: true, reason: until Story 10.7}

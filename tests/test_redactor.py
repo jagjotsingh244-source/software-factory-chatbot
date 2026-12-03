@@ -1,0 +1,101 @@
+from pathlib import Path
+
+import pytest
+import yaml
+
+from contract import redactor
+from contract.artifacts import read_artifact
+from contract.redactor import MARKS, RedactorUnavailableError, redact, redactor_hash
+
+ROOT = Path(__file__).resolve().parents[1]
+FIXTURE = yaml.safe_load((Path(__file__).parent / "fixtures" / "pii_fixture.yaml").read_text())
+CONSTANTS = read_artifact(ROOT / "contract" / "constants.yaml", "constants")["constants"]
+
+
+def test_each_kind_gets_its_typed_mark():
+    text = (
+        "Maria Gonzalez, 221 Baker Street, anna@example.com, 555-867-5309, "
+        "4111 1111 1111 1111"
+    )
+    out = redact(text)
+    for kind in MARKS.values():
+        if kind != MARKS["secret"]:
+            assert kind in out
+    assert "Gonzalez" not in out and "Baker" not in out and "example.com" not in out
+
+
+def test_keep_list_is_case_insensitive_and_exact():
+    out = redact("Mail help@shop.example or bob@shop.example", keep=["HELP@shop.example"])
+    assert "help@shop.example" in out
+    assert "bob@" not in out and MARKS["email"] in out
+
+
+def test_luhn_failure_is_not_a_card():
+    out = redact("number 4111 1111 1111 1112 here")
+    assert MARKS["card"] not in out and "4111 1111 1111 1112" in out
+
+
+def test_secret_mark():
+    secret = "".join(FIXTURE["secrets"][1]["parts"])
+    assert redact(f"id {secret}") == "id " + MARKS["secret"]
+
+
+def test_model_missing_fails_closed(monkeypatch):
+    import spacy.util
+
+    redactor._engine.cache_clear()
+    monkeypatch.setattr(spacy.util, "is_package", lambda name: False)
+    try:
+        for text in ("Maria Gonzalez", "", "plain"):
+            with pytest.raises(RedactorUnavailableError):
+                redact(text)
+    finally:
+        redactor._engine.cache_clear()
+
+
+def test_presidio_failure_fails_closed(monkeypatch):
+    def boom(*a, **k):
+        raise RuntimeError("secret detail")
+
+    redactor._engine.cache_clear()
+    monkeypatch.setattr("presidio_analyzer.AnalyzerEngine", boom)
+    try:
+        with pytest.raises(RedactorUnavailableError):
+            redact("x")
+    finally:
+        redactor._engine.cache_clear()
+
+
+def test_hash_is_stable_and_covers_patterns(monkeypatch):
+    before = redactor_hash()
+    assert before == redactor_hash()
+    monkeypatch.setattr(redactor, "EMAIL_REGEX", redactor.EMAIL_REGEX + "x")
+    assert redactor_hash() != before
+
+
+def test_fixture_recall_and_false_alarm_rates():
+    expected = missed = 0
+    for item in FIXTURE["secrets"]:
+        secret = "".join(item["parts"])
+        out = redact(item["template"].replace("{s}", secret))
+        expected += 1
+        missed += secret in out
+        assert secret not in out, f"missed planted secret {item['id']}"
+    for item in FIXTURE["pii"]:
+        out = redact(item["text"])
+        for values in item["expect"].values():
+            for value in values:
+                expected += 1
+                missed += value in out
+    recall = 1 - missed / expected
+    clean = FIXTURE["clean"]
+    false_alarms = sum(redact(text) != text for text in clean)
+    rate = false_alarms / len(clean)
+    assert recall >= CONSTANTS["redactor_min_recall"]["value"], recall
+    assert rate <= CONSTANTS["redactor_max_false_alarm_rate"]["value"], rate
+
+
+def test_targets_are_provisional():
+    for name in ("redactor_min_recall", "redactor_max_false_alarm_rate"):
+        assert CONSTANTS[name]["provisional"] is True
+        assert CONSTANTS[name]["reason"] == "until Story 10.7"

@@ -93,10 +93,24 @@ records:
 - compatibility: compatible
   decision: adopted
   kind: python-package
+  license: BSD-3-Clause
+  name: blis
+  terms: https://pypi.org/project/blis/1.3.4/
+  version: 1.3.4
+- compatibility: compatible
+  decision: adopted
+  kind: python-package
   license: MIT
   name: cachetools
   terms: https://pypi.org/project/cachetools/8.0.5/
   version: 8.0.5
+- compatibility: compatible
+  decision: adopted
+  kind: python-package
+  license: MIT
+  name: catalogue
+  terms: https://pypi.org/project/catalogue/2.0.10/
+  version: 2.0.10
 - compatibility: compatible
   decision: adopted
   kind: python-package
@@ -144,6 +158,13 @@ records:
 - compatibility: compatible
   decision: adopted
   kind: python-package
+  license: MIT
+  name: cloudpathlib
+  terms: https://pypi.org/project/cloudpathlib/0.26.0/
+  version: 0.26.0
+- compatibility: compatible
+  decision: adopted
+  kind: python-package
   license: BSD-3-Clause
   name: cloudpickle
   terms: https://pypi.org/project/cloudpickle/3.1.3/
@@ -163,6 +184,13 @@ records:
   name: compressed-tensors
   terms: https://pypi.org/project/compressed-tensors/0.17.0/
   version: 0.17.0
+- compatibility: compatible
+  decision: adopted
+  kind: python-package
+  license: MIT
+  name: confection
+  terms: https://pypi.org/project/confection/1.3.4/
+  version: 1.3.4
 - compatibility: compatible
   decision: adopted
   kind: python-package
@@ -210,7 +238,8 @@ records:
   kind: python-package
   license: LicenseRef-NVIDIA-Proprietary
   name: cuda-toolkit
-  note: NVIDIA meta-package with no license label or file. The user decided on 2026-12-03 to treat it like the other NVIDIA libraries, GPU add-on only.
+  note: NVIDIA meta-package with no license label or file. The user decided on 2026-12-03
+    to treat it like the other NVIDIA libraries, GPU add-on only.
   terms: https://pypi.org/project/cuda-toolkit/13.0.3.0/
   version: 13.0.3.0
 - compatibility: restricted
@@ -218,9 +247,17 @@ records:
   kind: python-package
   license: LicenseRef-NVIDIA-Proprietary
   name: cuda-toolkit
-  note: NVIDIA meta-package with no license label or file. The user decided on 2026-12-03 to treat it like the other NVIDIA libraries, GPU add-on only.
+  note: NVIDIA meta-package with no license label or file. The user decided on 2026-12-03
+    to treat it like the other NVIDIA libraries, GPU add-on only.
   terms: https://pypi.org/project/cuda-toolkit/13.2.2/
   version: 13.2.2
+- compatibility: compatible
+  decision: adopted
+  kind: python-package
+  license: MIT
+  name: cymem
+  terms: https://pypi.org/project/cymem/2.0.16/
+  version: 2.0.16
 - compatibility: compatible
   decision: adopted
   kind: python-package
@@ -277,6 +314,15 @@ records:
   name: email-validator
   terms: https://pypi.org/project/email-validator/2.4.0/
   version: 2.4.0
+- compatibility: compatible
+  decision: adopted
+  kind: python-package
+  license: MIT
+  name: en-core-web-sm
+  note: spaCy English pipeline for the redactor, installed from the pinned release
+    wheel.
+  terms: https://github.com/explosion/spacy-models/releases/tag/en_core_web_sm-3.8.0
+  version: 3.8.0
 - compatibility: compatible
   decision: adopted
   kind: python-package
@@ -663,6 +709,13 @@ records:
   name: multiprocess
   terms: https://pypi.org/project/multiprocess/0.70.19/
   version: 0.70.19
+- compatibility: compatible
+  decision: adopted
+  kind: python-package
+  license: MIT
+  name: murmurhash
+  terms: https://pypi.org/project/murmurhash/1.0.16/
+  version: 1.0.16
 - compatibility: compatible
   decision: adopted
   kind: python-package
@@ -1207,6 +1260,13 @@ records:
 - compatibility: compatible
   decision: adopted
   kind: python-package
+  license: Apache-2.0
+  name: phonenumbers
+  terms: https://pypi.org/project/phonenumbers/9.0.44/
+  version: 9.0.44
+- compatibility: compatible
+  decision: adopted
+  kind: python-package
   license: MIT-CMU
   name: pillow
   terms: https://pypi.org/project/pillow/13.0.0/
@@ -1218,6 +1278,20 @@ records:
   name: pluggy
   terms: https://pypi.org/project/pluggy/1.7.0/
   version: 1.7.0
+- compatibility: compatible
+  decision: adopted
+  kind: python-package
+  license: MIT
+  name: preshed
+  terms: https://pypi.org/project/preshed/3.0.13/
+  version: 3.0.13
+- compatibility: compatible
+  decision: adopted
+  kind: python-package
+  license: MIT
+  name: presidio-analyzer
+  terms: https://pypi.org/project/presidio-analyzer/2.2.366/
+  version: 2.2.366
 - compatibility: compatible
   decision: adopted
   kind: python-package
@@ -1421,6 +1495,13 @@ records:
 - compatibility: compatible
   decision: adopted
   kind: python-package
+  license: Apache-2.0
+  name: requests-file
+  terms: https://pypi.org/project/requests-file/3.0.1/
+  version: 3.0.1
+- compatibility: compatible
+  decision: adopted
+  kind: python-package
   license: MIT
   name: rich
   terms: https://pypi.org/project/rich/15.0.0/
@@ -1527,6 +1608,13 @@ records:
 - compatibility: compatible
   decision: adopted
   kind: python-package
+  license: MIT
+  name: smart-open
+  terms: https://pypi.org/project/smart-open/10.0.1/
+  version: 10.0.1
+- compatibility: compatible
+  decision: adopted
+  kind: python-package
   license: MIT OR Apache-2.0
   name: sniffio
   terms: https://pypi.org/project/sniffio/1.3.1/
@@ -1534,10 +1622,38 @@ records:
 - compatibility: compatible
   decision: adopted
   kind: python-package
+  license: MIT
+  name: spacy
+  terms: https://pypi.org/project/spacy/3.8.18/
+  version: 3.8.18
+- compatibility: compatible
+  decision: adopted
+  kind: python-package
+  license: MIT
+  name: spacy-legacy
+  terms: https://pypi.org/project/spacy-legacy/3.0.12/
+  version: 3.0.12
+- compatibility: compatible
+  decision: adopted
+  kind: python-package
+  license: MIT
+  name: spacy-loggers
+  terms: https://pypi.org/project/spacy-loggers/1.0.5/
+  version: 1.0.5
+- compatibility: compatible
+  decision: adopted
+  kind: python-package
   license: MIT OR Apache-2.0
   name: sqlite-vec
   terms: https://pypi.org/project/sqlite-vec/0.1.9/
   version: 0.1.9
+- compatibility: compatible
+  decision: adopted
+  kind: python-package
+  license: MIT
+  name: srsly
+  terms: https://pypi.org/project/srsly/2.5.6/
+  version: 2.5.6
 - compatibility: compatible
   decision: adopted
   kind: python-package
@@ -1585,6 +1701,13 @@ records:
 - compatibility: compatible
   decision: adopted
   kind: python-package
+  license: MIT
+  name: thinc
+  terms: https://pypi.org/project/thinc/8.3.14/
+  version: 8.3.14
+- compatibility: compatible
+  decision: adopted
+  kind: python-package
   license: BSD-3-Clause
   name: threadpoolctl
   terms: https://pypi.org/project/threadpoolctl/3.8.0/
@@ -1603,6 +1726,13 @@ records:
   name: tilelang
   terms: https://pypi.org/project/tilelang/0.1.12/
   version: 0.1.12
+- compatibility: compatible
+  decision: adopted
+  kind: python-package
+  license: BSD-3-Clause
+  name: tldextract
+  terms: https://pypi.org/project/tldextract/5.4.0/
+  version: 5.4.0
 - compatibility: compatible
   decision: adopted
   kind: python-package
@@ -1805,9 +1935,23 @@ records:
   decision: adopted
   kind: python-package
   license: MIT
+  name: wasabi
+  terms: https://pypi.org/project/wasabi/1.1.3/
+  version: 1.1.3
+- compatibility: compatible
+  decision: adopted
+  kind: python-package
+  license: MIT
   name: watchfiles
   terms: https://pypi.org/project/watchfiles/1.3.0/
   version: 1.3.0
+- compatibility: compatible
+  decision: adopted
+  kind: python-package
+  license: MIT
+  name: weasel
+  terms: https://pypi.org/project/weasel/1.0.1/
+  version: 1.0.1
 - compatibility: compatible
   decision: adopted
   kind: python-package
@@ -1815,6 +1959,13 @@ records:
   name: websockets
   terms: https://pypi.org/project/websockets/17.4/
   version: '17.4'
+- compatibility: compatible
+  decision: adopted
+  kind: python-package
+  license: BSD-3-Clause
+  name: wrapt
+  terms: https://pypi.org/project/wrapt/2.5.2/
+  version: 2.5.2
 - compatibility: compatible
   decision: adopted
   kind: python-package

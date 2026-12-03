@@ -1,5 +1,6 @@
 """The repository itself: schemas, pins, the contract/ list and what a default sync pulls."""
 
+import re
 import tomllib
 
 import pytest
@@ -79,9 +80,10 @@ def test_schema_check_fails_on_a_bad_schema_file(tmp_path, monkeypatch, name, te
 
 def test_contract_dependencies_are_exactly_the_recorded_list():
     listed = read_artifact(ROOT / "contract/dependencies.yaml", "dependencies")["allowed"]
-    due = {e["distribution"].lower() for e in listed if "added_by_story" not in e}
-    declared = {line.split("==")[0].lower() for line in toml("pyproject.toml")["project"]["dependencies"]}
-    assert declared == due
+    due = {e["distribution"].lower() for e in listed}
+    declared = {re.split("==| @ ", line)[0].lower() for line in toml("pyproject.toml")["project"]["dependencies"]}
+    # The spaCy model is data for spaCy, installed from its pinned release wheel (Story 1.2).
+    assert declared - {"en-core-web-sm"} == due
 
 
 def test_contract_resolves_identically_in_both_environments():

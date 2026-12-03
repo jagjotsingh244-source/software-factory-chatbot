@@ -24,6 +24,8 @@ dev = ["pytest==9.2.0"]
 [tool.uv]
 package = false
 required-version = "==0.12.17"
+# The shared contract/ must resolve to the same versions in both environments (AD-18).
+constraint-dependencies = ["numpy==2.3.5", "setuptools==80.10.2"]
 # The platforms the factory runs on: Mac and Windows builders, Linux CI, GPU and containers.
 environments = [
     "sys_platform == 'darwin'",
