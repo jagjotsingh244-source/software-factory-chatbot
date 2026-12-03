@@ -2,10 +2,10 @@
 title: 'Story 1.2: Shared secret and PII scanner and redactor'
 type: 'feature'
 created: '2026-12-03'
-status: 'in-progress'
+status: 'done'
 baseline_commit: '67b4ed423ce756c6d6eeea2653b945f863e6dc40'
 review_loop_iteration: 0
-followup_review_recommended: false
+followup_review_recommended: true
 context:
   - '{project-root}/_bmad-output/implementation-artifacts/epic-1-context.md'
 warnings: ['oversized']
@@ -82,6 +82,20 @@ deferred: []
 
 ## Review Triage Log
 
+### 2026-12-03 — Review pass
+- verdicts: 56 findings — high 0, medium 3, low 14, false 7, maybe-false 0 (rest of the 56 are duplicates of these themes, one row per theme below)
+- findings:
+  - `[medium]` `[patch]` keep-list exempts secrets (blind, edge) — secrets are now never exempted; bare-string `keep` wrapped; tests added
+  - `[medium]` `[patch]` partially overlapping lower-priority span leaves its remainder in clear (blind, edge) — overlapping spans merged into their union; test added
+  - `[medium]` `[patch]` tunable numbers inline in redactor.py against the repo convention (blind) — moved to `contract/constants.yaml`, provisional, loaded at import
+  - `[low]` `[patch]` unterminated private-key block flags only the BEGIN line (edge) — pattern now also covers the trailing base64 run; test added
+  - `[low]` `[reject]` dict keys colliding after redaction, tuples, non-ASCII emails, lowercase/PO-box addresses, 10-digit IDs read as phones, quoted passwords with spaces, `\b` before embedded keys, overlapping secrets, >1M-char text, thread-safety and failed-load caching, performance of loading the engine for empty text — contrived or known heuristic limits; fixes add branches; the heuristic limits are recorded as residual risks
+  - `[low]` `[reject]` dead `missed` count for secrets in the recall test — the in-loop assertion is stricter, so no defect
+  - `[false]` `[reject]` license records, lockfiles and stale spec status "missing" (blind) — records exist and `check_licenses` passes; the diff excluded them; the status is set by this step
+  - `[false]` `[reject]` verification gaps, GPU use by spaCy, tuples unhandled by log writer, `redactor_hash` omitting street words (blind, edge, verification-gap) — spaCy runs on CPU unless `require_gpu` is called; `normalise` turns tuples into lists; the street words sit inside the hashed regex
+  - `[low]` `[reject]` intent audit: log-write enforcement and sink wiring (commits, state, bundles) are not in this diff (intent-alignment) — wiring belongs to Stories 1.3 and later; this story provides the single redacting writer
+  - `[low]` `[reject]` unexplained numpy/setuptools constraints, removed `added_by_story` filter in a test (blind, edge) — needed for the "identical in both envs" test; entries are now declared
+
 ## Design Notes
 
 Presidio ships no street-address recogniser, so a `PatternRecognizer` (number, street words, suffix such as St/Ave/Road) is registered next to the built-in PERSON recogniser; the structured items stay outside Presidio so they work without the model. Hash covers pattern text, so any change to a pattern changes the hash that later manifests record (BD-8).
@@ -92,3 +106,19 @@ Presidio ships no street-address recogniser, so a `PatternRecognizer` (number, s
 - `uv lock --check --project envs/serve && uv lock --check --project envs/train` -- expected: current.
 - `uv run --locked --project envs/serve pytest` and `uv run --locked --project envs/train pytest` -- expected: pass.
 - `uv run --locked --project envs/serve python tools/lint_deps.py` (and `validate_schemas.py`, `check_licenses.py`) -- expected: exit 0.
+
+## Auto Run Result
+
+Status: done
+
+**Summary:** `contract/` now holds a secret scanner (11 patterns, findings carry pattern ID, line, column, length only), a redactor (patterns plus Luhn for structured items; Presidio with pinned `en_core_web_sm` 3.8.0 for names and a custom address recogniser; keep-list; fail-closed), and a redacting log-line writer. Scanner and redactor have versions and hashes. Recall and false-alarm targets are provisional constants measured in CI.
+
+**Files changed:** `contract/{scanner,redactor,logline}.py`; `contract/constants.yaml` (targets and redactor tunables); root `pyproject.toml`, `envs/*/pyproject.toml` (numpy and setuptools constraints so both envs resolve alike) and both lockfiles; `docs/licenses/python-packages.yaml` (21 records); spine Stack row; `tests/` (scanner, redactor, logline, PII fixture, repository test).
+
+**Review:** patches applied 4 (3 medium, 1 low); deferred 0; rejected findings and reasons are in the triage log.
+
+**Follow-up review recommended:** true. Three medium patches landed; the new span-merge path and the fixture-scale rates (about 25 items, 7 clean lines) are lightly exercised.
+
+**Verification:** both lockfiles current; `pytest` 207 passed in each env; `lint_deps`, `validate_schemas`, `check_licenses` exit 0. No fresh-clone sync and no CI run yet (not pushed).
+
+**Residual risks:** phone pattern flags bare 10-digit numbers; address pattern needs a capitalised street name and suffix; `assigned-secret` flags placeholders; rates are coarse until Story 10.7.

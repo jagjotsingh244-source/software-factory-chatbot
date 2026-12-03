@@ -10,7 +10,9 @@ import re
 from collections.abc import Iterable
 from functools import lru_cache
 from importlib import metadata
+from pathlib import Path
 
+from contract.artifacts import read_artifact
 from contract.hashing import content_hash
 from contract.scanner import scanner_hash, secret_spans
 
@@ -38,14 +40,15 @@ _STREET_WORDS = (
 STREET_ADDRESS_REGEX = (
     r"\b\d{1,6}[A-Za-z]?\s+(?:[A-Z][A-Za-z'.-]*\s+){1,3}" + _STREET_WORDS + r"\b"
 )
-STREET_ADDRESS_SCORE = 0.6
-SCORE_THRESHOLD = 0.5
+_CONSTANTS = read_artifact(Path(__file__).with_name("constants.yaml"), "constants")["constants"]
+STREET_ADDRESS_SCORE = _CONSTANTS["redactor_street_address_score"]["value"]
+SCORE_THRESHOLD = _CONSTANTS["redactor_score_threshold"]["value"]
 
 EMAIL_REGEX = r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}"
 CARD_REGEX = r"(?<!\d)(?:\d[ -]?){12,18}\d(?!\d)"
 PHONE_REGEX = r"(?<![\w.])\+?\(?\d[\d ().-]{7,18}\d(?!\w)"
-CARD_DIGITS = (13, 19)
-PHONE_DIGITS = (10, 15)
+CARD_DIGITS = tuple(_CONSTANTS["redactor_card_digits"]["value"])
+PHONE_DIGITS = tuple(_CONSTANTS["redactor_phone_digits"]["value"])
 
 _EMAIL = re.compile(EMAIL_REGEX)
 _CARD = re.compile(CARD_REGEX)
@@ -140,16 +143,28 @@ def redact(text: str, keep: Iterable[str] = ()) -> str:
     """
     if not isinstance(text, str):
         raise TypeError("redact needs text")
+    if isinstance(keep, str):
+        keep = (keep,)
     kept = {item.casefold() for item in keep}
     _engine()  # fail closed even when there is nothing to scan
     spans = _presidio_spans(text) if text.strip() else []
     spans = [*spans, *_pattern_spans(text)]
-    spans = [s for s in spans if text[s[1] : s[2]].casefold() not in kept]
+    # A secret is never kept, whatever the keep-list says.
+    spans = [s for s in spans if s[0] == "secret" or text[s[1] : s[2]].casefold() not in kept]
     spans.sort(key=lambda s: (_PRIORITY.index(s[0]), -(s[2] - s[1]), s[1]))
     taken: list[tuple[str, int, int]] = []
     for kind, start, end in spans:
-        if all(end <= s or start >= e for _, s, e in taken):
+        hit = [i for i, (_, s, e) in enumerate(taken) if start < e and end > s]
+        if not hit:
             taken.append((kind, start, end))
+            continue
+        # Partial overlap: widen the winning span so no part of the loser stays in the clear.
+        first = taken[hit[0]]
+        taken[hit[0]] = (first[0], min(start, first[1]), max(end, first[2]))
+        for i in reversed(hit[1:]):
+            _, s, e = taken.pop(i)
+            kind0, s0, e0 = taken[hit[0]]
+            taken[hit[0]] = (kind0, min(s, s0), max(e, e0))
     for kind, start, end in sorted(taken, key=lambda s: -s[1]):
         text = text[:start] + MARKS[kind] + text[end:]
     return text

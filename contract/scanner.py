@@ -21,7 +21,8 @@ _ASSIGNED_WORDS = r"(?:password|passwd|secret|token|api[_-]?key)"
 PATTERNS: tuple[tuple[str, str, int, str | None], ...] = (
     (
         "private-key-block",
-        _PRIVATE_KEY + r"(?:[\s\S]*?-----END (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----)?",
+        _PRIVATE_KEY
+        + r"(?:[\s\S]*?-----END (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----|[A-Za-z0-9+/=\s]*)",
         0,
         None,
     ),

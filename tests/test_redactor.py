@@ -99,3 +99,29 @@ def test_targets_are_provisional():
     for name in ("redactor_min_recall", "redactor_max_false_alarm_rate"):
         assert CONSTANTS[name]["provisional"] is True
         assert CONSTANTS[name]["reason"] == "until Story 10.7"
+
+
+def test_keep_list_never_exempts_a_secret():
+    secret = "ghp_" + "a1B2c3D4" * 5
+    assert secret not in redact(f"token {secret}", keep=[secret])
+
+
+def test_keep_list_accepts_a_bare_string():
+    assert "help@shop.example" in redact("Mail help@shop.example", keep="help@shop.example")
+
+
+def test_partial_overlap_leaves_no_remainder(monkeypatch):
+    from contract import redactor
+
+    monkeypatch.setattr(redactor, "_presidio_spans", lambda text: [("address", 0, 12), ("name", 8, 20)])
+    out = redactor.redact("abcdefghijklmnopqrst")
+    assert out == "[address removed]"
+
+
+def test_unterminated_private_key_is_covered():
+    from contract.scanner import scan_text
+
+    body = "MIIEvQIBADANBgkqhkiG9w0BAQEFAASC"
+    text = "-----BEGIN " + "PRIVATE KEY-----\n" + body
+    findings = scan_text(text)
+    assert findings and findings[0].length == len(text)

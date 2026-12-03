@@ -5,3 +5,7 @@ schema_version: 1
 constants:
   redactor_min_recall: {value: 0.9, provisional: true, reason: until Story 10.7}
   redactor_max_false_alarm_rate: {value: 0.1, provisional: true, reason: until Story 10.7}
+  redactor_street_address_score: {value: 0.6, provisional: true, reason: until Story 10.7}
+  redactor_score_threshold: {value: 0.5, provisional: true, reason: until Story 10.7}
+  redactor_card_digits: {value: [13, 19], provisional: true, reason: until Story 10.7}
+  redactor_phone_digits: {value: [10, 15], provisional: true, reason: until Story 10.7}
